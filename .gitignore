@@ -1,0 +1,18 @@
+# data and large artifacts (download them as described in README.md)
+ManyTypes4Py/
+BetterTypes4Py/
+data/
+output/
+output_authors/
+prediction/
+*.pkl
+*.tar.zst
+venv/
+.venv/
+__pycache__/
+*.pyc
+# logs from cluster runs (keep the small summaries in results/)
+logs/
+*.out
+*.err
+.DS_Store

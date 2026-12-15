@@ -1,0 +1,19 @@
+# output of: python analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
+authors 2687 | ours 2687 | matched 2687
+
+== Exact top-1 ==  Tiger alone identical in both runs: True
+authors 78.1% | ours 80.3% | diff +2.20 pts (95% CI +1.49 to +2.94)
+only authors right 20 | only ours right 79 | McNemar p = 1.79e-09
+our run, TypeCare vs Tiger alone: fixed 376, broke 41, McNemar p = 6.91e-69
+
+== Exact top-3 ==  Tiger alone identical in both runs: True
+authors 83.7% | ours 85.7% | diff +1.97 pts (95% CI +1.41 to +2.61)
+only authors right 6 | only ours right 59 | McNemar p = 4.96e-12
+our run, TypeCare vs Tiger alone: fixed 223, broke 16, McNemar p = 7.9e-48
+
+== Exact top-5 ==  Tiger alone identical in both runs: True
+authors 85.0% | ours 87.4% | diff +2.46 pts (95% CI +1.86 to +3.05)
+only authors right 3 | only ours right 69 | McNemar p = 2.64e-17
+our run, TypeCare vs Tiger alone: fixed 201, broke 6, McNemar p = 1.02e-51
+
+only-we-get-right at top-1, by (category, generic): {('builtins', False): 17, ('user-defined', False): 36, ('builtins', True): 26}

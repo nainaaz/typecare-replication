@@ -1,0 +1,8 @@
+# Two independent runs of shard 0 (168 problems), same code and settings.
+matched 168 of 168 168
+top-1: run1 126 | rerun 128 | problems whose right/wrong changed: 2
+top-3: run1 141 | rerun 142 | problems whose right/wrong changed: 1
+top-5: run1 145 | rerun 146 | problems whose right/wrong changed: 1
+ranking order changed in 16 problems
+# Conclusion: the pipeline is not perfectly deterministic, but run-to-run change is tiny
+# (about 1% of problems) compared with the +2.2 point gap to the authors' saved results.
