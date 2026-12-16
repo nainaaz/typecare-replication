@@ -1,0 +1,22 @@
+max preds len 22
+hide25 s1: lost 3 {'Param': 1, 'User': 2} gained 44 {'Elem': 11, 'Param': 13, 'User': 20} net +41 p=2.5e-10
+hide25 s2: lost 6 {'Param': 1, 'Elem': 2, 'User': 3} gained 47 {'User': 20, 'Elem': 12, 'Param': 15} net +41 p=5.8e-09
+hide25 s3: lost 6 {'Param': 1, 'User': 5} gained 44 {'Elem': 14, 'Param': 12, 'User': 18} net +38 p=3.2e-08
+hide50 s1: lost 16 {'User': 12, 'Param': 3, 'Elem': 1} gained 37 {'User': 15, 'Elem': 11, 'Param': 11} net +21 p=0.0055
+hide50 s2: lost 22 {'User': 11, 'Elem': 6, 'Param': 5} gained 45 {'User': 17, 'Elem': 14, 'Param': 14} net +23 p=0.0067
+hide50 s3: lost 23 {'Param': 6, 'User': 12, 'Elem': 5} gained 40 {'User': 16, 'Elem': 15, 'Param': 9} net +17 p=0.043
+hide75 s1: lost 40 {'User': 22, 'Param': 13, 'Elem': 5} gained 31 {'User': 10, 'Elem': 13, 'Param': 8} net -9 p=0.34
+hide75 s2: lost 48 {'Param': 11, 'User': 27, 'Elem': 10} gained 39 {'User': 13, 'Elem': 15, 'Param': 11} net -9 p=0.39
+hide75 s3: lost 47 {'Param': 14, 'User': 25, 'Elem': 8} gained 39 {'User': 15, 'Elem': 16, 'Param': 8} net -8 p=0.45
+hide100 s0: lost 149 {'Param': 38, 'User': 83, 'Elem': 28} gained 30 {'User': 7, 'Elem': 20, 'Param': 3} net -119 p=3.6e-20
+(0, 0) top1 correct 2134 of which new candidates 111 mean preds 10.49 problems w/ any new cand 1419
+(25, 1) top1 correct 2175 of which new candidates 139 mean preds 10.55 problems w/ any new cand 1545
+(25, 2) top1 correct 2175 of which new candidates 145 mean preds 10.54 problems w/ any new cand 1539
+(25, 3) top1 correct 2172 of which new candidates 142 mean preds 10.55 problems w/ any new cand 1544
+(50, 1) top1 correct 2155 of which new candidates 124 mean preds 10.47 problems w/ any new cand 1421
+(50, 2) top1 correct 2157 of which new candidates 125 mean preds 10.46 problems w/ any new cand 1416
+(50, 3) top1 correct 2151 of which new candidates 123 mean preds 10.48 problems w/ any new cand 1435
+(75, 1) top1 correct 2125 of which new candidates 105 mean preds 10.29 problems w/ any new cand 1154
+(75, 2) top1 correct 2125 of which new candidates 98 mean preds 10.28 problems w/ any new cand 1149
+(75, 3) top1 correct 2126 of which new candidates 102 mean preds 10.3 problems w/ any new cand 1184
+(100, 0) top1 correct 2015 of which new candidates 1 mean preds 9.59 problems w/ any new cand 19

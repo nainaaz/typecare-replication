@@ -1,0 +1,348 @@
+diff --git a/analysis/naive_static_analysis.py b/analysis/naive_static_analysis.py
+index 34d30ee..12cd90a 100644
+--- a/analysis/naive_static_analysis.py
++++ b/analysis/naive_static_analysis.py
+@@ -3,6 +3,8 @@ from collections import defaultdict, Counter
+ import glob
+ from typet5.type_check import parse_type_str, normalize_type
+ from logger import logger
++from analysis.label_masking import select_hidden_annotations, collect_annotation_keys
++from pathlib import Path
+ 
+ class CtxInfo:
+     def __init__(self, is_return):
+@@ -106,22 +108,47 @@ class CtxTypes:
+ class ProjectUsageInfos:
+     def __init__(self):
+         self.project_usage_infos = defaultdict(dict)
++        self.hidden_annotations = defaultdict(set)
+ 
+     def update_usage_infos(self, proj_path):
+         if proj_path in self.project_usage_infos:
+             return
+ 
+         usage_infos = {}
++        all_keys = []
+ 
+         for file in glob.glob(f"{proj_path}/**/*.py", recursive=True):
+             try:
+                 with open(file, 'r') as f:
+                     code = f.read()
++
+                 usage_info = analyze_code(code)
++                file_key = Path(file).as_posix()
+                 usage_infos[file] = usage_info
+-            except Exception as e:
++                all_keys.extend(collect_annotation_keys(code, file_key))
++
++            except Exception:
+                 continue
+ 
++        hidden_keys = select_hidden_annotations(all_keys)
++        self.hidden_annotations[proj_path] = hidden_keys
++
++        for file, usage_info in usage_infos.items():
++            file_key = Path(file).as_posix()
++
++            for class_hierarchy, functions in usage_info.items():
++                for function_name, info in functions.items():
++                    function_key = f"{class_hierarchy}.{function_name}".strip(".")
++
++                    for arg_name, arg_info in info["Args"].items():
++                        key = f"{file_key}|{function_key}|param|{arg_name}"
++                        if key in hidden_keys:
++                            arg_info["annotation"] = None
++
++                    key = f"{file_key}|{function_key}|return"
++                    if key in hidden_keys:
++                        info["Ret"]["annotation"] = None
++
+         self.project_usage_infos[proj_path] = usage_infos
+ 
+     def extract_ctx_types(self, proj_path, filename, target_class, target_func):
+diff --git a/analysis/run.py b/analysis/run.py
+index 626320a..cd27e76 100644
+--- a/analysis/run.py
++++ b/analysis/run.py
+@@ -168,7 +168,7 @@ def check_is_property(code: str, target: str):
+     recursive_check_property(tree)
+     return is_property
+ 
+-def count_annotations(code: str):
++def count_annotations(code: str, file_id: str, hidden_keys: set[str]):
+     try:
+         tree = ast.parse(code)
+     except SyntaxError as e:
+@@ -180,6 +180,7 @@ def count_annotations(code: str):
+     def normalize_annotation(annotation):
+         return str(parse_type_str(annotation))
+ 
++    file_key = Path(file_id).as_posix()
+     find_target = False
+ 
+     def recursive_count_annotations(node, parent=None):
+@@ -197,11 +198,12 @@ def count_annotations(code: str):
+             ret_annotation = None
+ 
+             if node.returns:
+-                try:
+-                    ret_annotation = normalize_annotation(ast.unparse(node.returns))
+-                except:
+-                    pass
+-
++                key = f"{file_key}|{current_function}|return"
++                if key not in hidden_keys:
++                    try:
++                        ret_annotation = normalize_annotation(ast.unparse(node.returns))
++                    except:
++                        pass
+ 
+                 # check if method is property
+                 is_property = False
+@@ -210,12 +212,13 @@ def count_annotations(code: str):
+                         if isinstance(decorator, ast.Name) and decorator.id == "property":
+                             is_property = True
+ 
+-  
+             for arg in node.args.args:
+                 if arg.annotation:
+                     try:
+                         annotation_type = normalize_annotation(ast.unparse(arg.annotation))
+-                        param_annotations[arg.arg] = annotation_type
++                        key = f"{file_key}|{current_function}|param|{arg.arg}"
++                        if key not in hidden_keys:
++                            param_annotations[arg.arg] = annotation_type
+                     except:
+                         pass
+ 
+@@ -223,11 +226,12 @@ def count_annotations(code: str):
+                 if arg.annotation:
+                     try:
+                         annotation_type = normalize_annotation(ast.unparse(arg.annotation))
+-                        param_annotations[arg.arg] = annotation_type
++                        key = f"{file_key}|{current_function}|param|{arg.arg}"
++                        if key not in hidden_keys:
++                            param_annotations[arg.arg] = annotation_type
+                     except:
+                         pass
+ 
+-
+             param_counter = Counter()
+             ret_counter = Counter()
+ 
+@@ -450,13 +454,17 @@ class TypeT5Analysis:
+                 analysis_results.append(modified_diff)
+ 
+             
+-
++            proj_usage_infos.update_usage_infos(proj_path)
+             if file_path in annotations_info:
+                 annotations = annotations_info[file_path]
+             else:
+                 with open(proj_path / file_path, 'r') as f:
+                     code = f.read()
+-                annotations = count_annotations(code)
++                annotations = count_annotations(
++                                code,
++                                str(proj_path / file_path),
++                                proj_usage_infos.hidden_annotations[proj_path],
++                            )
+                 annotations_info[file_path] = annotations
+ 
+             # print(file_path)
+@@ -745,13 +753,17 @@ class TypeGenAnalysis:
+                 analysis_results.append(modified_diff)
+ 
+             
+-
++            proj_usage_infos.update_usage_infos(proj_path)
+             if file_path in annotations_info:
+                 annotations = annotations_info[file_path]
+             else:
+                 with open(proj_path / file_path, 'r') as f:
+                     code = f.read()
+-                annotations = count_annotations(code)
++                annotations = count_annotations(
++                                code,
++                                str(proj_path / file_path),
++                                proj_usage_infos.hidden_annotations[proj_path],
++                            )
+                 annotations_info[file_path] = annotations
+ 
+             proj_usage_infos.update_usage_infos(proj_path)
+@@ -1036,13 +1048,17 @@ class TigerAnalysis:
+                 analysis_results.append(modified_diff)
+ 
+             
+-
++            proj_usage_infos.update_usage_infos(proj_path)
+             if file_path in annotations_info:
+                 annotations = annotations_info[file_path]
+             else:
+                 with open(proj_path / file_path, 'r') as f:
+                     code = f.read()
+-                annotations = count_annotations(code)
++                annotations = count_annotations(
++                                code,
++                                str(proj_path / file_path),
++                                proj_usage_infos.hidden_annotations[proj_path],
++                            )
+                 annotations_info[file_path] = annotations
+ 
+             proj_usage_infos.update_usage_infos(proj_path)
+@@ -1326,13 +1342,17 @@ class ExampleAnalysis:
+                 analysis_results.append(modified_diff)
+ 
+             
+-
++            proj_usage_infos.update_usage_infos(proj_path)
+             if file_path in annotations_info:
+                 annotations = annotations_info[file_path]
+             else:
+                 with open(proj_path / file_path, 'r') as f:
+                     code = f.read()
+-                annotations = count_annotations(code)
++                annotations = count_annotations(
++                                code,
++                                str(proj_path / file_path),
++                                proj_usage_infos.hidden_annotations[proj_path],
++                                )
+                 annotations_info[file_path] = annotations
+ 
+             proj_usage_infos.update_usage_infos(proj_path)
+diff --git a/config.py b/config.py
+index ba495c6..659a869 100644
+--- a/config.py
++++ b/config.py
+@@ -1,8 +1,8 @@
+ from pathlib import Path
++import os
+ 
+-# Home Path
+-HOME_PATH = Path.home()
+-ours = HOME_PATH / "TypeCare"
++# Project root (resolve relative to this checkout rather than assuming ~/TypeCare)
++ours = Path(__file__).resolve().parent
+ 
+ # Prediction Path
+ PRED_PATH = ours / "prediction"
+@@ -18,7 +18,9 @@ MODEL_PATH = PRED_PATH / "typesim_model"
+ 
+ 
+ TIGER_TRANSFORM_PATH = PRED_PATH / "Tiger" / "transformed_result.json"
+-TIGER_OUTPUT_PATH = OUTPUT_PATH / "tiger_result.pkl"
++_HIDE = os.environ.get("TYPECARE_HIDE_PERCENT", "0")
++_SEED = os.environ.get("TYPECARE_HIDE_SEED", "0")
++TIGER_OUTPUT_PATH = OUTPUT_PATH / f"tiger_result_hide{_HIDE}_seed{_SEED}.pkl"
+ 
+ 
+ # Configuration for TypeGen
+@@ -35,4 +37,4 @@ TYPET5_OUTPUT_PATH = OUTPUT_PATH / "typet5_result.pkl"
+ 
+ # Configuration for Example
+ EXAMPLE_TRANSFORM_PATH = PRED_PATH / "Example" / "transformed_result.json"
+-EXAMPLE_OUTPUT_PATH = OUTPUT_PATH / "example_result.pkl"
+\ No newline at end of file
++EXAMPLE_OUTPUT_PATH = OUTPUT_PATH / "example_result.pkl"
+diff --git a/pre_analysis/run.py b/pre_analysis/run.py
+index 610660e..f765f4b 100644
+--- a/pre_analysis/run.py
++++ b/pre_analysis/run.py
+@@ -11,6 +11,7 @@ from .utils import TypingOptionalCheckerLegacy, CSTAnnotator
+ from .utils import FunctionLocator, annotate_function
+ from typet5.type_check import parse_type_str
+ from argparse import ArgumentParser
++import zlib
+ 
+ class PreAnalysis:
+     tool_name: str
+@@ -93,6 +94,10 @@ class PreAnalysis:
+         data = self.load_data()
+ 
+         for test_info in data:
++            n, k = int(os.environ.get("SHARD_COUNT", "1")), int(os.environ.get("SHARD_INDEX", "0"))
++            if zlib.crc32(test_info["repo_name"].encode()) % n != k:
++                continue
++
+             project_path = self.benchmark_path / test_info["repo_name"]
+ 
+             file_path = project_path / test_info["file_path"]
+@@ -126,6 +131,9 @@ class PreAnalysis:
+ 
+             if not output_path.exists():
+                 output_path.mkdir(parents=True)
++            
++            if (output_path / "removed.json").exists():
++                continue
+ 
+             correct_idx = []
+             incorrect_idx = []
+@@ -183,7 +191,7 @@ class PreAnalysis:
+             try:
+                 backup_path = str(file_path) + ".backup"
+                 shutil.copy(file_path, backup_path)
+-                with Pool() as pool:
++                with Pool(int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))) as pool:
+                     pool.map(self.process_single, datas)
+             finally:
+                 if os.path.exists(backup_path):
+diff --git a/analysis/label_masking.py b/analysis/label_masking.py
+new file mode 100644
+index 0000000..7848496
+--- /dev/null
++++ b/analysis/label_masking.py
+@@ -0,0 +1,53 @@
++import hashlib
++import os
++import ast
++
++def select_hidden_annotations(keys: list[str]) -> set[str]:
++    hide_percent = int(os.environ.get("TYPECARE_HIDE_PERCENT", "0"))
++    seed = int(os.environ.get("TYPECARE_HIDE_SEED", "0"))
++
++    if not 0 <= hide_percent <= 100:
++        raise ValueError("TYPECARE_HIDE_PERCENT must be between 0 and 100")
++
++    unique_keys = sorted(set(keys))
++    ranked_keys = sorted(
++        unique_keys,
++        key=lambda key: hashlib.sha256(
++            f"{seed}:{key}".encode("utf-8")
++        ).digest(),
++    )
++
++    number_to_hide = len(ranked_keys) * hide_percent // 100
++    return set(ranked_keys[:number_to_hide])
++
++def collect_annotation_keys(code: str, file_key: str) -> list[str]:
++    try:
++        tree = ast.parse(code)
++    except SyntaxError:
++        return []
++
++    keys = []
++
++    def visit(node, class_stack):
++        for child in ast.iter_child_nodes(node):
++            if isinstance(child, ast.ClassDef):
++                visit(child, class_stack + [child.name])
++            elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                function_key = ".".join(class_stack + [child.name])
++                a = child.args
++                params = list(a.args) + list(a.kwonlyargs)
++                if a.vararg:
++                    params.append(a.vararg)
++                if a.kwarg:
++                    params.append(a.kwarg)
++                for p in params:
++                    if p.annotation is not None:
++                        keys.append(f"{file_key}|{function_key}|param|{p.arg}")
++                if child.returns is not None:
++                    keys.append(f"{file_key}|{function_key}|return")
++                visit(child, class_stack)  # nested defs keep the class path
++            else:
++                visit(child, class_stack)
++
++    visit(tree, [])
++    return keys
+\ No newline at end of file

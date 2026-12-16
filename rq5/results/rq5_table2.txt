@@ -1,0 +1,28 @@
+Top-1, each run vs. the full-label run (0% hidden). lost = right -> wrong, gained = wrong -> right.
+Exact two-sided McNemar test. Bonferroni cutoff for 10 tests: 0.05/10 = 0.005.
+
+run (labels left)         lost  gained   net           p  Bonf. 
+hide 25% s1 ( 75% left)         3      44   +41     2.5e-10  yes   
+hide 25% s2 ( 75% left)         6      47   +41     5.8e-09  yes   
+hide 25% s3 ( 75% left)         6      44   +38     3.2e-08  yes   
+hide 50% s1 ( 50% left)        16      37   +21      0.0055  no    
+hide 50% s2 ( 50% left)        22      45   +23      0.0067  no    
+hide 50% s3 ( 50% left)        23      40   +17       0.043  no    
+hide 75% s1 ( 25% left)        40      31    -9        0.34  no    
+hide 75% s2 ( 25% left)        48      39    -9        0.39  no    
+hide 75% s3 ( 25% left)        47      39    -8        0.45  no    
+hide100% s0 (  0% left)       149      30  -119     3.6e-20  yes   
+
+Guesses TypeCare added itself (not in Tiger's top 10):
+run (labels left)         correct top-1 that are added   problems with any added guess
+hide  0% s0 (100% left)                               111                            1419
+hide 25% s1 ( 75% left)                               139                            1545
+hide 25% s2 ( 75% left)                               145                            1539
+hide 25% s3 ( 75% left)                               142                            1544
+hide 50% s1 ( 50% left)                               124                            1421
+hide 50% s2 ( 50% left)                               125                            1416
+hide 50% s3 ( 50% left)                               123                            1435
+hide 75% s1 ( 25% left)                               105                            1154
+hide 75% s2 ( 25% left)                                98                            1149
+hide 75% s3 ( 25% left)                               102                            1184
+hide100% s0 (  0% left)                                 1                              19
