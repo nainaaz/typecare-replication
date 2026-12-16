@@ -1,0 +1,33 @@
+# CPU-only subset of TypeCare's requirements.txt (pins kept where present).
+# Dropped: triton, torchaudio, torchvision, torchelastic, lintrunner, cmake, ninja,
+#          ipywidgets/jupyterlab_widgets/widgetsnbextension/comm (installed below only because typet5.utils imports ipywidgets)
+astpretty==3.0.0
+astunparse==1.6.3
+colorlog==6.9.0
+func_timeout==4.3.5
+gensim==4.3.3
+graphviz==0.21
+hityper==1.0.3
+huggingface-hub==0.34.4
+Levenshtein==0.27.1
+networkx==3.5
+numpy==1.26.4
+pandas==2.3.1
+PyCG==0.0.8
+RapidFuzz==3.13.0
+regex==2025.7.34
+safetensors==0.6.2
+scipy==1.13.1
+scikit-learn==1.6.1
+tabulate==0.9.0
+tokenizers==0.21.4
+transformers==4.55.2
+zstandard==0.23.0
+ipywidgets==8.1.7
+ipython
+tqdm
+GitPython
+dateparser
+datasets
+pyrsistent==0.20.0
+matplotlib

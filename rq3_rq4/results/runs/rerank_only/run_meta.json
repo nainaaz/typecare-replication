@@ -1,0 +1,69 @@
+{
+  "written_at": "2026-11-16 12:07:29 UTC",
+  "environment": {
+    "python": "3.11.13 (main, Mar 26 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-11)]",
+    "platform": "Linux-5.14.0-611.45.1.el9_7.x86_64-x86_64-with-glibc2.34",
+    "hostname": "cook033.cs.umass.edu",
+    "git_commit": "02512768b54ed79bcb067cb48decbcf26de96240",
+    "git_branch": "experiments/rq3-rq4",
+    "git_dirty": true,
+    "pyright_version": "pyright 1.1.390",
+    "packages": {
+      "libcst": "0.4.2",
+      "scikit-learn": "1.6.1",
+      "numpy": "1.26.4",
+      "pandas": "2.3.1",
+      "torch": "2.8.0+cpu",
+      "transformers": "4.55.2",
+      "Levenshtein": "0.27.1",
+      "pyright": "1.1.390",
+      "nodejs-wheel-binaries": "24.19.0",
+      "hityper": "1.0.3",
+      "TypeT5": "0.1"
+    },
+    "slurm": {
+      "SLURM_JOB_GPUS": "2",
+      "SLURM_JOB_PARTITION": "gtx",
+      "SLURM_CPUS_PER_TASK": "4",
+      "SLURM_MEM_PER_NODE": "16384",
+      "SLURM_ARRAY_TASK_ID": "3",
+      "SLURM_JOB_ID": "1463",
+      "SLURM_JOB_NODELIST": "cook033"
+    },
+    "env": {
+      "TYPECARE_HOME": "$HOME/TypeCare",
+      "TYPECARE_MT4PY_REPOS": "$HOME/tc_work/1454_3/ManyTypes4Py/repos",
+      "TYPECARE_TREE": "released",
+      "TYPECARE_WORKERS": "4",
+      "PYRIGHT_PYTHON_GLOBAL_NODE": null,
+      "PYRIGHT_PYTHON_FORCE_VERSION": null,
+      "HF_HUB_OFFLINE": "1"
+    },
+    "random_seeds": "none used: TypeCare inference is deterministic given inputs (RandomForest models are pre-trained and only call predict_proba)"
+  },
+  "argv": [
+    "$HOME/TypeCare/analysis/run.py",
+    "--tool=tiger",
+    "--mode",
+    "rerank_only",
+    "--output-dir",
+    "$HOME/TypeCare/typecare-experiments/results/runs/rerank_only"
+  ],
+  "mode": "rerank_only",
+  "tool": "tiger",
+  "n_loaded": 2687,
+  "offset": 0,
+  "limit": null,
+  "runtime_sec": 1880.5,
+  "flags": {
+    "STATIC_ANALYSIS": true,
+    "CONTEXT_SCORE": true,
+    "CONTEXT_CANDIDATE": false,
+    "STATIC_CLASSIFICATION": false,
+    "ONLY_STATIC_ANALYSIS": false,
+    "USE_CACHE": false,
+    "STRICT_FALLBACK": "none",
+    "CANDIDATE_OUT_DIR": "$HOME/TypeCare/typecare-experiments/results/runs/rerank_only/candidates",
+    "REUSE_CACHED_CANDIDATES": false
+  }
+}

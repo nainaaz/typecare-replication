@@ -1,0 +1,55 @@
+{
+  "n_problems": 2687,
+  "before_exact": {
+    "top1": 1822,
+    "top1_pct": 67.8,
+    "top3": 2095,
+    "top3_pct": 78.0,
+    "top5": 2154,
+    "top5_pct": 80.2
+  },
+  "after_exact": {
+    "top1": 2118,
+    "top1_pct": 78.8,
+    "top3": 2352,
+    "top3_pct": 87.5,
+    "top5": 2385,
+    "top5_pct": 88.8
+  },
+  "before_base": {
+    "top1": 2037,
+    "top1_pct": 75.8,
+    "top3": 2297,
+    "top3_pct": 85.5,
+    "top5": 2365,
+    "top5_pct": 88.0
+  },
+  "after_base": {
+    "top1": 2195,
+    "top1_pct": 81.7,
+    "top3": 2390,
+    "top3_pct": 88.9,
+    "top5": 2488,
+    "top5_pct": 92.6
+  },
+  "rejection": {
+    "problems_with_stats": 2687,
+    "total_candidates": 27436,
+    "candidates_with_new_alarm": 21584,
+    "candidates_rejected": 0,
+    "problems_all_rejected": 0,
+    "problems_fallback_used": 0
+  },
+  "augmentation": {
+    "problems_augmented": 1483,
+    "augmented_candidates": 1869,
+    "from_cache": 0,
+    "from_pyright": 1483
+  },
+  "cross_check_with_official_eval": true,
+  "merged_from": [
+    "augment_only_pyright390_shard0of3",
+    "augment_only_pyright390_shard1of3",
+    "augment_only_pyright390_shard2of3"
+  ]
+}

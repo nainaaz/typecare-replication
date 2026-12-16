@@ -1,0 +1,4 @@
+Python 3.11.13
+pyright 1.1.390
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Linux cook033.cs.umass.edu 5.14.0-611.45.1.el9_7.x86_64 #1 SMP PREEMPT_DYNAMIC Wed Apr 1 05:56:53 EDT 2026 x86_64 x86_64 x86_64 GNU/Linux

@@ -1,0 +1,13 @@
+# idx	name	args	extra_env   (tab-separated; '-' = none)
+0	full_cached	--mode full --reuse-cached-candidates	-
+1	full_pyright390	--mode full	-
+2	full_pyright_latest	--mode full	PYRIGHT_PYTHON_FORCE_VERSION=latest
+3	rerank_only	--mode rerank_only	-
+4	augment_only_cached	--mode augment_only --reuse-cached-candidates	-
+5	augment_only_pyright390	--mode augment_only	-
+6	baseline	--mode baseline	-
+7	strict_filter_cached	--mode strict_filter --reuse-cached-candidates	-
+8	strict_filter_pyright390	--mode strict_filter	-
+9	strict_filter_baseline	--mode strict_filter_baseline	-
+10	strict_filter_fallback_cached	--mode strict_filter --strict-fallback original --reuse-cached-candidates	-
+11	full_augdedup_cached	--mode full --reuse-cached-candidates	TYPECARE_AUG_DEDUP=1

@@ -1,0 +1,622 @@
+diff --git a/analysis/run.py b/analysis/run.py
+index 626320a..d7c75fd 100644
+--- a/analysis/run.py
++++ b/analysis/run.py
+@@ -29,6 +29,11 @@ from typet5.type_check import parse_type_str
+ 
+ from evaluation.eval import Problem, ProblemList
+ from run.rerank import rerank
++import run.rerank as rerank_module
++
++# [experiments/rq3-rq4] dataset root is relative to CWD in the original code; allow a
++# per-job private copy (must still contain '/repos/' for remove_prefix_filename).
++MT4PY_REPOS = Path(os.environ.get("TYPECARE_MT4PY_REPOS", "ManyTypes4Py/repos"))
+ from analysis.naive_static_analysis import ProjectUsageInfos
+ 
+ 
+@@ -515,6 +520,7 @@ class TypeT5Analysis:
+             
+             end_infer_time = time.time()
+             infer_time += end_infer_time - start_infer_time
++            problem.exp_stats = dict(rerank_module.LAST_STATS)
+             
+             after_solutions_num = [sol.num for sol in after_solutions]
+ 
+@@ -700,7 +706,7 @@ class TypeGenAnalysis:
+             if i % 500 == 0:
+                 logger.info(f"({i+1}/{len(self.problem_list.get_problem_list())}) Processing...")
+ 
+-            proj_path = Path("ManyTypes4Py/repos") / problem.repo_name
++            proj_path = MT4PY_REPOS / problem.repo_name
+             file_path = problem.file_path
+ 
+             if not os.path.exists(proj_path / file_path):
+@@ -814,6 +820,7 @@ class TypeGenAnalysis:
+             
+             end_infer_time = time.time()
+             infer_time += end_infer_time - start_infer_time
++            problem.exp_stats = dict(rerank_module.LAST_STATS)
+             
+             after_solutions_num = [sol.num for sol in after_solutions]
+             
+@@ -991,7 +998,7 @@ class TigerAnalysis:
+             if i % 500 == 0:
+                 logger.info(f"({i+1}/{len(self.problem_list.get_problem_list())}) Processing...")
+ 
+-            proj_path = Path("ManyTypes4Py/repos") / problem.repo_name
++            proj_path = MT4PY_REPOS / problem.repo_name
+             file_path = problem.file_path
+ 
+             if not os.path.exists(proj_path / file_path):
+@@ -1106,6 +1113,7 @@ class TigerAnalysis:
+             
+             end_infer_time = time.time()
+             infer_time += end_infer_time - start_infer_time
++            problem.exp_stats = dict(rerank_module.LAST_STATS)
+ 
+             after_solutions_num = [sol.num for sol in after_solutions]
+             
+@@ -1396,6 +1404,7 @@ class ExampleAnalysis:
+             
+             end_infer_time = time.time()
+             infer_time += end_infer_time - start_infer_time
++            problem.exp_stats = dict(rerank_module.LAST_STATS)
+ 
+             after_solutions_num = [sol.num for sol in after_solutions]
+             
+@@ -1499,13 +1508,43 @@ def analysis_typegen():
+     typegen_analysis.print_arg_ret_top_k()
+ 
+ 
+-def analysis_tiger():
++def _subset(analysis, offset=0, limit=None):
++    """[experiments/rq3-rq4] restrict to a slice of problems (smoke tests)."""
++    if offset or limit:
++        pl = analysis.problem_list
++        end = None if limit is None else offset + limit
++        pl.problem_list = pl.problem_list[offset:end]
++
++
++def _safe_output_path(default_path, output_dir, name):
++    """[experiments/rq3-rq4] never overwrite the authors' pre-computed outputs."""
++    if output_dir is not None:
++        Path(output_dir).mkdir(parents=True, exist_ok=True)
++        return Path(output_dir) / name
++    if Path(default_path).exists() and os.environ.get("TYPECARE_ALLOW_OVERWRITE_ORIGINAL") != "1":
++        raise SystemExit(f"Refusing to overwrite {default_path} (authors' pre-computed output). "
++                         "Pass --output-dir, or set TYPECARE_ALLOW_OVERWRITE_ORIGINAL=1.")
++    return Path(default_path)
++
++
++def analysis_tiger(output_dir=None, offset=0, limit=None, meta_extra=None):
++    t0 = time.time()
+     tiger_analysis = TigerAnalysis()
++    n_loaded = len(tiger_analysis.problem_list.get_problem_list())
++    _subset(tiger_analysis, offset, limit)
+     tiger_analysis.get_after_solutions()
++    elapsed = time.time() - t0
+ 
+-    with open(TIGER_OUTPUT_PATH, 'wb') as f:
++    with open(_safe_output_path(TIGER_OUTPUT_PATH, output_dir, "tiger_result.pkl"), 'wb') as f:
+         pickle.dump(tiger_analysis, f)
+ 
++    if output_dir is not None:
++        from evaluation.per_problem import export_run
++        meta = dict(meta_extra or {}, tool="tiger", n_loaded=n_loaded, offset=offset, limit=limit,
++                    runtime_sec=round(elapsed, 1), flags=rerank_module.current_flags())
++        summary = export_run(tiger_analysis, output_dir, meta)
++        print(json.dumps({k: summary[k] for k in ("n_problems", "after_exact", "after_base", "rejection", "augmentation")}, indent=1))
++
+     print("Top K")
+     tiger_analysis.print_top_k()
+     print()
+@@ -1516,12 +1555,17 @@ def analysis_tiger():
+     print()
+     tiger_analysis.print_arg_ret_top_k()
+ 
+-def analysis_example():
++def analysis_example(output_dir=None, meta_extra=None):
+     example_analysis = ExampleAnalysis()
+     example_analysis.get_after_solutions()
+ 
+-    with open(EXAMPLE_OUTPUT_PATH, 'wb') as f:
++    out = Path(output_dir) / "example_result.pkl" if output_dir else EXAMPLE_OUTPUT_PATH
++    Path(out).parent.mkdir(parents=True, exist_ok=True)
++    with open(out, 'wb') as f:
+         pickle.dump(example_analysis, f)
++    if output_dir is not None:
++        from evaluation.per_problem import export_run
++        export_run(example_analysis, output_dir, dict(meta_extra or {}, tool="example", flags=rerank_module.current_flags()))
+ 
+     print("Top K")
+     example_analysis.print_top_k()
+@@ -1560,8 +1604,27 @@ if __name__ == "__main__":
+     argument_parser.add_argument("--tool", "-t", type=str, default="")
+     argument_parser.add_argument("--all", "-a", action="store_true", help="Run all analysis tools")
+     argument_parser.add_argument("--evaluate", "-e", action="store_true", help="Evaluate the analysis results")
++    # [experiments/rq3-rq4]
++    argument_parser.add_argument("--mode", default="full", choices=sorted(rerank_module.EXPERIMENT_MODES),
++                                 help="ablation / RQ3 configuration (default: original TypeCare)")
++    argument_parser.add_argument("--strict-fallback", default="none", choices=["none", "original"],
++                                 help="what strict_filter returns when every candidate is rejected")
++    argument_parser.add_argument("--output-dir", default=None, help="write results here instead of output/")
++    argument_parser.add_argument("--candidate-dir", default=None,
++                                 help="write augmentation candidate files here instead of data/")
++    argument_parser.add_argument("--reuse-cached-candidates", action="store_true",
++                                 help="reuse authors' cached candidate_<i>.json when augmented types match")
++    argument_parser.add_argument("--offset", type=int, default=0)
++    argument_parser.add_argument("--limit", type=int, default=None)
+ 
+     args = argument_parser.parse_args()
++    if not args.evaluate:
++        cand_dir = args.candidate_dir or (str(Path(args.output_dir) / "candidates") if args.output_dir else None)
++        flags = rerank_module.configure(args.mode, strict_fallback=args.strict_fallback,
++                                        candidate_out_dir=cand_dir,
++                                        reuse_cached_candidates=args.reuse_cached_candidates)
++        logger.info(f"Experiment mode={args.mode} flags={flags}")
++    meta_extra = {"argv": os.sys.argv, "mode": args.mode}
+ 
+     if args.evaluate:
+         evaluate()
+@@ -1577,6 +1640,6 @@ if __name__ == "__main__":
+         elif args.tool == "typegen":
+             analysis_typegen()
+         elif args.tool == "tiger":
+-            analysis_tiger()
++            analysis_tiger(args.output_dir, args.offset, args.limit, meta_extra)
+         elif args.tool == "example":
+-            analysis_example()
++            analysis_example(args.output_dir, meta_extra)
+diff --git a/config.py b/config.py
+index ba495c6..45038f3 100644
+--- a/config.py
++++ b/config.py
+@@ -1,8 +1,10 @@
++import os
+ from pathlib import Path
+ 
+ # Home Path
+ HOME_PATH = Path.home()
+-ours = HOME_PATH / "TypeCare"
++# [experiments/rq3-rq4] Allow the repo to live anywhere (default unchanged: ~/TypeCare).
++ours = Path(os.environ.get("TYPECARE_HOME", HOME_PATH / "TypeCare"))
+ 
+ # Prediction Path
+ PRED_PATH = ours / "prediction"
+diff --git a/evaluation/per_problem.py b/evaluation/per_problem.py
+new file mode 100644
+index 0000000..cb5e929
+--- /dev/null
++++ b/evaluation/per_problem.py
+@@ -0,0 +1,168 @@
++"""[experiments/rq3-rq4] Per-problem export of TypeCare results.
++
++Re-implements, per problem, exactly the rank logic used by
++evaluation/eval.py::ProblemList.calc_{before,after}{,_base}_top_k so that
++aggregates can be cross-checked against the official tables and paired
++statistics (McNemar, bootstrap) can be computed.
++"""
++import json
++import os
++import platform
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++from evaluation.eval import ProblemList
++
++
++def problem_key(p):
++    return f"{p.repo_name}::{p.file_path}::{p.target}::{','.join(map(str, p.params))}"
++
++
++def _exact_rank(order, correct):
++    for i, x in enumerate(order):
++        if x in correct:
++            return i
++    return None
++
++
++def _base_rank(pred_seq, expects, pl):
++    for i, preds in enumerate(pred_seq):
++        if preds is None:
++            continue
++        if pl.check_base_correct(preds, expects):
++            return i
++    return None
++
++
++def problem_record(p, pl=None):
++    pl = pl or ProblemList()
++    after_preds = [p.preds[x] for x in p.after_solutions]
++    return {
++        "key": problem_key(p),
++        "repo": p.repo_name,
++        "file": p.file_path,
++        "target": p.target,
++        "params": [str(x) for x in p.params],
++        "expects": [str(x) for x in p.expects],
++        "cat": p.cat,
++        "generic": p.generic,
++        "before": list(p.before_solutions),
++        "after": list(p.after_solutions),
++        "correct_nums": sorted(set(p.correct_num_list)),
++        "after_top5_preds": [None if x is None else [str(t) for t in x] for x in after_preds[:5]],
++        # ranks are 0-based; None = not found anywhere in the list
++        "before_exact_rank": _exact_rank(p.before_solutions, p.correct_num_list),
++        "after_exact_rank": _exact_rank(p.after_solutions, p.correct_num_list),
++        # NB: the original before-base metric scans problem.preds, not before_solutions
++        "before_base_rank": _base_rank(p.preds, p.expects, pl),
++        "after_base_rank": _base_rank(after_preds, p.expects, pl),
++        "stats": getattr(p, "exp_stats", None),
++    }
++
++
++def topk_from_records(records, rank_field, ks=(1, 3, 5)):
++    n = len(records)
++    out = {}
++    for k in ks:
++        hits = sum(1 for r in records if r[rank_field] is not None and r[rank_field] < k)
++        out[f"top{k}"] = hits
++        out[f"top{k}_pct"] = round(hits / n * 100, 1) if n else 0.0
++    return out
++
++
++def summarize(records):
++    return {
++        "n_problems": len(records),
++        "before_exact": topk_from_records(records, "before_exact_rank"),
++        "after_exact": topk_from_records(records, "after_exact_rank"),
++        "before_base": topk_from_records(records, "before_base_rank"),
++        "after_base": topk_from_records(records, "after_base_rank"),
++    }
++
++
++def cross_check(problem_list, summary):
++    """Assert our per-problem ranks reproduce the official ProblemList counts."""
++    before = problem_list.calc_before_top_k()
++    after = problem_list.calc_after_top_k()
++    before_b = problem_list.calc_before_base_top_k()
++    after_b = problem_list.calc_after_base_top_k()
++    for k in (1, 3, 5):
++        assert summary["before_exact"][f"top{k}"] == before[k - 1], ("before_exact", k)
++        assert summary["after_exact"][f"top{k}"] == after[k - 1], ("after_exact", k)
++        assert summary["before_base"][f"top{k}"] == before_b[k - 1], ("before_base", k)
++        assert summary["after_base"][f"top{k}"] == after_b[k - 1], ("after_base", k)
++    return True
++
++
++def _cmd(args):
++    try:
++        return subprocess.run(args, capture_output=True, text=True, timeout=120).stdout.strip()
++    except Exception as e:  # noqa: BLE001
++        return f"unavailable ({e.__class__.__name__})"
++
++
++def environment_info():
++    import importlib.metadata as md
++    pkgs = {}
++    for name in ["libcst", "scikit-learn", "numpy", "pandas", "torch", "transformers",
++                 "Levenshtein", "pyright", "nodejs-wheel-binaries", "hityper", "TypeT5"]:
++        try:
++            pkgs[name] = md.version(name)
++        except md.PackageNotFoundError:
++            pkgs[name] = None
++    repo = Path(__file__).resolve().parents[1]
++    return {
++        "python": sys.version,
++        "platform": platform.platform(),
++        "hostname": platform.node(),
++        "git_commit": _cmd(["git", "-C", str(repo), "rev-parse", "HEAD"]),
++        "git_branch": _cmd(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"]),
++        "git_dirty": bool(_cmd(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=no"])),
++        "pyright_version": _cmd(["pyright", "--version"]),
++        "packages": pkgs,
++        "slurm": {k: v for k, v in os.environ.items() if k.startswith("SLURM_") and k in (
++            "SLURM_JOB_ID", "SLURM_ARRAY_TASK_ID", "SLURM_JOB_PARTITION", "SLURM_CPUS_PER_TASK",
++            "SLURM_MEM_PER_NODE", "SLURM_JOB_NODELIST", "SLURM_JOB_GPUS")},
++        "env": {k: os.environ.get(k) for k in (
++            "TYPECARE_HOME", "TYPECARE_MT4PY_REPOS", "TYPECARE_TREE", "TYPECARE_WORKERS", "TYPECARE_AUG_DEDUP",
++            "PYRIGHT_PYTHON_GLOBAL_NODE", "PYRIGHT_PYTHON_FORCE_VERSION", "HF_HUB_OFFLINE")},
++        "random_seeds": "none used: TypeCare inference is deterministic given inputs "
++                        "(RandomForest models are pre-trained and only call predict_proba)",
++    }
++
++
++def export_run(analysis, output_dir, meta_extra=None):
++    output_dir = Path(output_dir)
++    output_dir.mkdir(parents=True, exist_ok=True)
++    pl = ProblemList()
++    problems = analysis.problem_list.get_problem_list()
++    records = [problem_record(p, pl) for p in problems]
++    with open(output_dir / "per_problem.jsonl", "w") as f:
++        for r in records:
++            f.write(json.dumps(r) + "\n")
++    summary = summarize(records)
++    summary["cross_check_with_official_eval"] = cross_check(analysis.problem_list, summary)
++    stats = [r["stats"] or {} for r in records]
++    summary["rejection"] = {
++        "problems_with_stats": sum(1 for s in stats if s),
++        "total_candidates": sum(s.get("n_candidates", 0) for s in stats),
++        "candidates_with_new_alarm": sum(s.get("n_with_new_alarm", 0) for s in stats),
++        "candidates_rejected": sum(s.get("n_rejected", 0) for s in stats),
++        "problems_all_rejected": sum(1 for s in stats if s.get("all_rejected")),
++        "problems_fallback_used": sum(1 for s in stats if s.get("fallback_used")),
++    }
++    summary["augmentation"] = {
++        "problems_augmented": sum(1 for s in stats if s.get("n_augmented", 0) > 0),
++        "augmented_candidates": sum(s.get("n_augmented", 0) for s in stats),
++        "from_cache": sum(1 for s in stats if s.get("aug_source") == "cache"),
++        "from_pyright": sum(1 for s in stats if s.get("aug_source") == "pyright"),
++    }
++    with open(output_dir / "summary.json", "w") as f:
++        json.dump(summary, f, indent=2)
++    meta = {"written_at": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "environment": environment_info()}
++    meta.update(meta_extra or {})
++    with open(output_dir / "run_meta.json", "w") as f:
++        json.dump(meta, f, indent=2, default=str)
++    return summary
+diff --git a/pre_analysis/run.py b/pre_analysis/run.py
+index 610660e..86293ba 100644
+--- a/pre_analysis/run.py
++++ b/pre_analysis/run.py
+@@ -183,7 +183,8 @@ class PreAnalysis:
+             try:
+                 backup_path = str(file_path) + ".backup"
+                 shutil.copy(file_path, backup_path)
+-                with Pool() as pool:
++                # [experiments/rq3-rq4] bound workers to the SLURM allocation
++                with Pool(processes=int(os.environ.get('TYPECARE_WORKERS') or os.environ.get('SLURM_CPUS_PER_TASK') or os.cpu_count() or 1)) as pool:
+                     pool.map(self.process_single, datas)
+             finally:
+                 if os.path.exists(backup_path):
+diff --git a/run/rerank.py b/run/rerank.py
+index a8455c3..dc7de4f 100644
+--- a/run/rerank.py
++++ b/run/rerank.py
+@@ -33,6 +33,105 @@ CONTEXT_SCORE = True
+ CONTEXT_CANDIDATE = True
+ USE_CACHE = False
+ 
++# ---------------------------------------------------------------------------
++# [experiments/rq3-rq4] Experiment configuration.
++# Every mode is expressed purely through the authors' own module-level
++# switches above, so the "full" mode is byte-for-byte the original behaviour.
++# ---------------------------------------------------------------------------
++EXPERIMENT_MODES = {
++    # Original TypeCare (Table 3 / Table 7 "+TypeCare" / Table 8 reference).
++    "full": dict(STATIC_ANALYSIS=True, CONTEXT_SCORE=True, CONTEXT_CANDIDATE=True, STATIC_CLASSIFICATION=False),
++    # Table 7 "+ReRank": static-analysis + context-score re-ranking (incl. the
++    # return-statement heuristic, which only re-orders existing candidates for
++    # single-variable Tiger problems) but no augmented candidates.
++    "rerank_only": dict(STATIC_ANALYSIS=True, CONTEXT_SCORE=True, CONTEXT_CANDIDATE=False, STATIC_CLASSIFICATION=False),
++    # Table 7 "+Augment": augmented candidates are generated, but compare()
++    # returns 0 for every pair, so the (stable) sort keeps Tiger's order and
++    # puts the augmented candidates in front of it.
++    "augment_only": dict(STATIC_ANALYSIS=False, CONTEXT_SCORE=False, CONTEXT_CANDIDATE=True, STATIC_CLASSIFICATION=False),
++    # Sanity check: no component enabled -> must equal Tiger's original ranking.
++    "baseline": dict(STATIC_ANALYSIS=False, CONTEXT_SCORE=False, CONTEXT_CANDIDATE=False, STATIC_CLASSIFICATION=False),
++    # RQ3 / Table 8: full TypeCare, but candidates with >=1 new alarm are
++    # discarded instead of being ranked by their alarm count.
++    "strict_filter": dict(STATIC_ANALYSIS=True, CONTEXT_SCORE=True, CONTEXT_CANDIDATE=True, STATIC_CLASSIFICATION=True),
++    # RQ3 alternative reading of Table 8: the traditional filter applied
++    # directly to Tiger's ranking (no TypeCare re-ranking/augmentation).
++    "strict_filter_baseline": dict(STATIC_ANALYSIS=False, CONTEXT_SCORE=False, CONTEXT_CANDIDATE=False, STATIC_CLASSIFICATION=True),
++}
++
++# What to return when strict filtering rejects every candidate.
++#   "none"     -> empty list (original code; the problem counts as a miss)
++#   "original" -> sensitivity analysis only: fall back to the unfiltered order
++STRICT_FALLBACK = "none"
++
++# Where augmentation writes candidate_types.json / candidate_<i>.json.
++# None -> original behaviour (inside the authors' data/ folder).
++CANDIDATE_OUT_DIR = None
++# Reuse the authors' cached candidate_<i>.json (pyright 1.1.390) when the
++# freshly computed augmented types are identical to their candidate_types.json.
++REUSE_CACHED_CANDIDATES = False
++# Diagnostic (off by default): actually apply the computed-but-unused
++# `new_suggested_types` filter, i.e. drop suggested types that already occur in
++# Tiger's Top-10. Tests whether the authors' cached candidate_types.json were
++# produced with this filter (see typecare-experiments/README).
++AUG_DEDUP = os.environ.get("TYPECARE_AUG_DEDUP") == "1"
++
++# Per-call statistics, read by analysis/run.py right after each rerank() call.
++LAST_STATS = {}
++
++
++def configure(mode="full", strict_fallback=None, candidate_out_dir=None, reuse_cached_candidates=None):
++    global STATIC_ANALYSIS, CONTEXT_SCORE, CONTEXT_CANDIDATE, STATIC_CLASSIFICATION
++    global STRICT_FALLBACK, CANDIDATE_OUT_DIR, REUSE_CACHED_CANDIDATES
++    if mode not in EXPERIMENT_MODES:
++        raise ValueError(f"unknown mode {mode!r}; choose from {sorted(EXPERIMENT_MODES)}")
++    flags = EXPERIMENT_MODES[mode]
++    STATIC_ANALYSIS = flags["STATIC_ANALYSIS"]
++    CONTEXT_SCORE = flags["CONTEXT_SCORE"]
++    CONTEXT_CANDIDATE = flags["CONTEXT_CANDIDATE"]
++    STATIC_CLASSIFICATION = flags["STATIC_CLASSIFICATION"]
++    if strict_fallback is not None:
++        if strict_fallback not in ("none", "original"):
++            raise ValueError("strict_fallback must be 'none' or 'original'")
++        STRICT_FALLBACK = strict_fallback
++    if candidate_out_dir is not None:
++        CANDIDATE_OUT_DIR = candidate_out_dir
++    if reuse_cached_candidates is not None:
++        REUSE_CACHED_CANDIDATES = reuse_cached_candidates
++    return current_flags()
++
++
++def current_flags():
++    return dict(STATIC_ANALYSIS=STATIC_ANALYSIS, CONTEXT_SCORE=CONTEXT_SCORE,
++                CONTEXT_CANDIDATE=CONTEXT_CANDIDATE, STATIC_CLASSIFICATION=STATIC_CLASSIFICATION,
++                ONLY_STATIC_ANALYSIS=ONLY_STATIC_ANALYSIS, USE_CACHE=USE_CACHE,
++                STRICT_FALLBACK=STRICT_FALLBACK, CANDIDATE_OUT_DIR=str(CANDIDATE_OUT_DIR) if CANDIDATE_OUT_DIR else None,
++                REUSE_CACHED_CANDIDATES=REUSE_CACHED_CANDIDATES)
++
++
++def worker_count():
++    """Pool size bounded by the SLURM allocation (falls back to all local cores)."""
++    n = os.environ.get("TYPECARE_WORKERS") or os.environ.get("SLURM_CPUS_PER_TASK")
++    try:
++        return max(1, int(n))
++    except (TypeError, ValueError):
++        return os.cpu_count() or 1
++
++
++def _candidate_dir(result_path):
++    from pathlib import Path
++    if CANDIDATE_OUT_DIR is None:
++        return result_path
++    result_path = Path(result_path)
++    try:
++        from config import DATA_PATH
++        rel = result_path.resolve().relative_to(Path(DATA_PATH).resolve())
++    except Exception:
++        rel = Path(str(result_path).strip("/").replace("/", "__"))
++    out = Path(CANDIDATE_OUT_DIR) / rel
++    out.mkdir(parents=True, exist_ok=True)
++    return out
++
+ def collect_returns(tree: ast.AST) -> List[ast.Return]:
+     return_nodes = []
+ 
+@@ -825,11 +924,11 @@ def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, r
+                 signal_expect = first_solution.expects[diff_signal_idx]
+                 
+ 
+-            change_types = [str(parse_type_str(x[0])) for x in suggested_types]
++            change_types = [str(parse_type_str(x[0])) for x in (new_suggested_types if AUG_DEDUP else suggested_types)]
+             change_type_list.append(change_types)
+ 
+ 
+-        with open(first_solution.result_path / "candidate_types.json", 'w') as f:
++        with open(_candidate_dir(first_solution.result_path) / "candidate_types.json", 'w') as f:
+             json.dump(change_type_list, f, indent=4)
+ 
+     is_empty = True
+@@ -923,17 +1022,37 @@ def check_var_change(solution_list, param_counter, ret_counter, funcname, clf, r
+             ))
+ 
+ 
+-        try:
+-            shutil.copy(str(first_solution.proj_path / first_solution.file_path), str(first_solution.proj_path / first_solution.file_path) + '.bak')
+-            with Pool() as pool:
+-                pool.map(run_static_analysis_typet5, run_info_list)
+-        finally:
+-            if os.path.exists(str(first_solution.proj_path / first_solution.file_path) + '.bak'):
+-                shutil.move(str(first_solution.proj_path / first_solution.file_path) + '.bak', str(first_solution.proj_path / first_solution.file_path))
++        # [experiments/rq3-rq4] decide where candidate diagnostics come from
++        cand_dir = _candidate_dir(first_solution.result_path)
++        diag_dir = cand_dir
++        use_cached = False
++        if REUSE_CACHED_CANDIDATES and run_info_list:
++            cached_types_file = first_solution.result_path / "candidate_types.json"
++            if cached_types_file.exists():
++                with open(cached_types_file, 'r') as f:
++                    cached_types = json.load(f)
++                if cached_types == change_type_list and all(
++                    (first_solution.result_path / f"candidate_{k}.json").exists() for k in range(len(run_info_list))
++                ):
++                    use_cached = True
++                    diag_dir = first_solution.result_path
++            LAST_STATS["cache_hit"] = use_cached
++        LAST_STATS["n_augmented"] = len(run_info_list)
++        LAST_STATS["aug_source"] = ("cache" if use_cached else "pyright") if run_info_list else "none"
++
++        if not use_cached:
++            run_info_list = [ri[:3] + (cand_dir,) + ri[4:] for ri in run_info_list]
++            try:
++                shutil.copy(str(first_solution.proj_path / first_solution.file_path), str(first_solution.proj_path / first_solution.file_path) + '.bak')
++                with Pool(processes=min(worker_count(), max(1, len(run_info_list)))) as pool:
++                    pool.map(run_static_analysis_typet5, run_info_list)
++            finally:
++                if os.path.exists(str(first_solution.proj_path / first_solution.file_path) + '.bak'):
++                    shutil.move(str(first_solution.proj_path / first_solution.file_path) + '.bak', str(first_solution.proj_path / first_solution.file_path))
+ 
+ 
+         for i, change_type in enumerate(zip(*candidate_combs)):
+-            with open(first_solution.result_path / f"candidate_{i}.json", 'r') as f:
++            with open(diag_dir / f"candidate_{i}.json", 'r') as f:
+                 analysis_results = json.load(f)['generalDiagnostics']
+             
+             for mod in analysis_results:
+@@ -1185,6 +1304,8 @@ def rerank(proj_path, file_path, result_path, func_name, expects, before_solutio
+     after_solutions = []
+ 
+     solution_list = []
++    LAST_STATS.clear()
++    LAST_STATS.update(n_augmented=0, aug_source="none")
+ 
+     for before_sol, analysis_result, pred in zip(before_solutions, analysis_results, preds):
+         solution_list.append(AnalysisResult(
+@@ -1227,6 +1348,11 @@ def rerank(proj_path, file_path, result_path, func_name, expects, before_solutio
+             correct_num.append(ret_correct_num)
+ 
+ 
++    # [experiments/rq3-rq4] bookkeeping: how many candidates introduce >=1 new alarm
++    n_with_alarm = sum(1 for sol in solution_list if len(sol.analysis_result) > 0)
++    LAST_STATS.update(n_candidates=len(solution_list), n_with_new_alarm=n_with_alarm,
++                      n_rejected=0, all_rejected=False, fallback_used=False)
++
+     if STATIC_CLASSIFICATION:
+         new_solution_list = []
+         others = []
+@@ -1234,7 +1360,12 @@ def rerank(proj_path, file_path, result_path, func_name, expects, before_solutio
+             if len(sol.analysis_result) == 0:
+                 new_solution_list.append(sol)
+ 
+-        
++        LAST_STATS.update(n_rejected=len(solution_list) - len(new_solution_list),
++                          all_rejected=(len(new_solution_list) == 0 and len(solution_list) > 0))
++        if LAST_STATS["all_rejected"] and STRICT_FALLBACK == "original":
++            LAST_STATS["fallback_used"] = True
++            new_solution_list = solution_list
++
+         after_solutions = new_solution_list
+ 
+ 
+diff --git a/run/run_static_analysis.py b/run/run_static_analysis.py
+index 6e8fcc9..176f618 100644
+--- a/run/run_static_analysis.py
++++ b/run/run_static_analysis.py
+@@ -96,20 +96,31 @@ def run_static_analysis_typet5(args):
+     cand_module = wrapper.visit(transformer)
+ 
+     file_path = str(file_path)[:-3] + f'_{k}.py'
+-    
++
+     # replace function signature
+     with open(proj_path / file_path, 'w') as f:
+         f.write(cand_module.code)
+ 
+     # analysis original code
+     logger.debug(f'Run static analysis for {file_path}')
+-    p = subprocess.Popen(
+-        ['pyright', '--outputjson', str(file_path)], 
+-        stdout=subprocess.PIPE,
+-        cwd=str(proj_path)
+-    )
+-    output, err = p.communicate()
+-    output_json = output.decode('utf-8')
++    try:
++        p = subprocess.Popen(
++            ['pyright', '--outputjson', str(file_path)],
++            stdout=subprocess.PIPE,
++            cwd=str(proj_path)
++        )
++        output, err = p.communicate()
++        output_json = output.decode('utf-8')
++    finally:
++        # [experiments/rq3-rq4] The original code left <file>_<k>.py behind in the
++        # dataset tree; ProjectUsageInfos globs **/*.py, so on a later run those
++        # copies (which carry candidate annotations) leak into the usage context.
++        # pre_analysis/run.py already removes its copies; do the same here.
++        if os.environ.get("TYPECARE_KEEP_CANDIDATE_COPIES") != "1":
++            try:
++                os.remove(proj_path / file_path)
++            except FileNotFoundError:
++                pass
+ 
+     # save original analysis result
+     with open(result_path / output_file, 'w') as f:

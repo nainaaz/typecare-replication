@@ -1,0 +1,50 @@
+{
+  "n_problems": 2687,
+  "before_exact": {
+    "top1": 1822,
+    "top1_pct": 67.8,
+    "top3": 2095,
+    "top3_pct": 78.0,
+    "top5": 2154,
+    "top5_pct": 80.2
+  },
+  "after_exact": {
+    "top1": 2098,
+    "top1_pct": 78.1,
+    "top3": 2249,
+    "top3_pct": 83.7,
+    "top5": 2283,
+    "top5_pct": 85.0
+  },
+  "before_base": {
+    "top1": 2037,
+    "top1_pct": 75.8,
+    "top3": 2297,
+    "top3_pct": 85.5,
+    "top5": 2365,
+    "top5_pct": 88.0
+  },
+  "after_base": {
+    "top1": 2240,
+    "top1_pct": 83.4,
+    "top3": 2410,
+    "top3_pct": 89.7,
+    "top5": 2453,
+    "top5_pct": 91.3
+  },
+  "cross_check_with_official_eval": true,
+  "rejection": {
+    "problems_with_stats": 0,
+    "total_candidates": 0,
+    "candidates_with_new_alarm": 0,
+    "candidates_rejected": 0,
+    "problems_all_rejected": 0,
+    "problems_fallback_used": 0
+  },
+  "augmentation": {
+    "problems_augmented": 0,
+    "augmented_candidates": 0,
+    "from_cache": 0,
+    "from_pyright": 0
+  }
+}

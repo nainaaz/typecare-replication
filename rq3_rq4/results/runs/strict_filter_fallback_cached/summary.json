@@ -1,0 +1,50 @@
+{
+  "n_problems": 2687,
+  "before_exact": {
+    "top1": 1822,
+    "top1_pct": 67.8,
+    "top3": 2095,
+    "top3_pct": 78.0,
+    "top5": 2154,
+    "top5_pct": 80.2
+  },
+  "after_exact": {
+    "top1": 2159,
+    "top1_pct": 80.3,
+    "top3": 2260,
+    "top3_pct": 84.1,
+    "top5": 2278,
+    "top5_pct": 84.8
+  },
+  "before_base": {
+    "top1": 2037,
+    "top1_pct": 75.8,
+    "top3": 2297,
+    "top3_pct": 85.5,
+    "top5": 2365,
+    "top5_pct": 88.0
+  },
+  "after_base": {
+    "top1": 2277,
+    "top1_pct": 84.7,
+    "top3": 2389,
+    "top3_pct": 88.9,
+    "top5": 2412,
+    "top5_pct": 89.8
+  },
+  "cross_check_with_official_eval": true,
+  "rejection": {
+    "problems_with_stats": 2687,
+    "total_candidates": 27451,
+    "candidates_with_new_alarm": 21566,
+    "candidates_rejected": 21566,
+    "problems_all_rejected": 289,
+    "problems_fallback_used": 289
+  },
+  "augmentation": {
+    "problems_augmented": 1483,
+    "augmented_candidates": 1869,
+    "from_cache": 754,
+    "from_pyright": 729
+  }
+}

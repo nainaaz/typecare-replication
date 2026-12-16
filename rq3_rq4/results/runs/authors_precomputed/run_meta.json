@@ -1,0 +1,37 @@
+{
+  "written_at": "2026-11-16 04:09:13 EST",
+  "environment": {
+    "python": "3.11.15 (main, Mar  3 2026, 00:52:57) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "hostname": "vl965-172-31-44-110.wireless.umass.edu",
+    "git_commit": "22199f804566cacd346e7289334bd7f211a3e1e4",
+    "git_branch": "experiments/rq3-rq4",
+    "git_dirty": true,
+    "pyright_version": "unavailable (FileNotFoundError)",
+    "packages": {
+      "libcst": "0.4.9",
+      "scikit-learn": "1.6.1",
+      "numpy": "1.26.4",
+      "pandas": "2.3.1",
+      "torch": "2.8.0",
+      "transformers": "4.55.2",
+      "Levenshtein": "0.27.1",
+      "pyright": null,
+      "nodejs-wheel-binaries": null,
+      "hityper": "1.0.3",
+      "TypeT5": "0.1"
+    },
+    "slurm": {},
+    "env": {
+      "TYPECARE_HOME": "<local>/TypeCare",
+      "TYPECARE_MT4PY_REPOS": null,
+      "TYPECARE_WORKERS": null,
+      "PYRIGHT_PYTHON_GLOBAL_NODE": null,
+      "PYRIGHT_PYTHON_FORCE_VERSION": null,
+      "HF_HUB_OFFLINE": null
+    },
+    "random_seeds": "none used: TypeCare inference is deterministic given inputs (RandomForest models are pre-trained and only call predict_proba)"
+  },
+  "source_pickle": "<local>/TypeCare/output/tiger_result.pkl",
+  "label": "authors_precomputed_tiger"
+}

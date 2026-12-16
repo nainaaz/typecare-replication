@@ -7,8 +7,12 @@ Fill in the names. Be specific; several members may share a part.
 - Wrote the sharded RQ1 pipeline (`cluster/`) and ran the full Tiger rerun on 2,687 problems; wrote `analysis/compare_rq1.py` (paired McNemar tests, bootstrap CIs) and ran the repeat-run check.
 - Analysed RQ1 and RQ2; assembled the presentation; [report sections].
 
-**[Name 2]**
-- RQ3 (error counting vs strict rejection) and RQ4 (re-ranking vs augmentation): [code changes, runs, statistics]; [report sections].
+**Vidhika Tiwari**
+- RQ3 (error counting vs strict rejection) and RQ4 (re-ranking vs augmentation): set up a separate pinned COOK environment (Python 3.11.13, libcst 0.4.2 built with Rust, pyright 1.1.390); added configuration modes to the authors' re-ranker using its own switches, a per-problem exporter cross-checked against the authors' evaluation, and 15 unit tests (`rq3_rq4/rq3_rq4.patch`, `rq3_rq4/tests/`).
+- Ran 12 configurations on all 2,687 problems as 32 Slurm jobs (sharded where fresh pyright runs exceeded the 2-hour limit), on both the released dataset and a cleaned copy, with private hard-linked dataset copies so parallel runs never modified shared data.
+- Wrote the RQ3/RQ4 analysis (`rq3_rq4/scripts/analyze.py`: exact/base tables, McNemar tests, problem- and project-level bootstrap CIs, interaction analysis, rejection statistics, disagreement examples).
+- Found the 289 stray candidate files left in the released dataset and tested the causes of the gap to the paper: ruled out the pyright version and the unused augmentation filter, and traced the gap to augmentation and re-ranking differences between the released code and the authors' saved outputs.
+- Wrote the RQ3/RQ4 report section and the RQ3/RQ4 slides.
 
 **Aparajita De**
 - RQ5 (hiding type labels): designed the experiment; wrote the hash-based label hiding (`analysis/label_masking.py` and the changes to `count_annotations` and `ProjectUsageInfos`, in `rq5/rq5.patch`).
