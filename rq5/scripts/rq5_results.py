@@ -1,23 +1,3 @@
-"""RQ5 results: how much does TypeCare help when project labels are hidden?
-
-Reads the 11 result files output/tiger_result_hide{P}_seed{S}.pkl written by the
-RQ5 runs and produces, in the folder rq5_out/:
-  - rq5_runs.csv     one row per run x type group x k (before/after/gain)
-  - rq5_summary.csv  one row per hide level x type group x k (mean and SD over seeds)
-  - rq5_gain.png     the RQ5 figure (also rq5_gain.pdf for the report)
-
-Run it from the TypeCare project folder on COOK, with the same environment as
-the RQ5 jobs (the .pkl files need TypeCare's own classes to load):
-
-    module load llm-r580/2026.09
-    export PYTHONPATH="$PWD/TypeT5/src:/nfs/cook-home/aparajitade/typecare-packages"
-    python rq5_results.py
-
-Metrics follow TypeCare's own evaluation (evaluation/eval.py, calc_*_top_k):
-a problem counts as top-k correct if one of its first k solutions is in
-correct_num_list, and the denominator is every problem in the run.
-Gain = after% - before%, in percentage points.
-"""
 import csv
 import pickle
 import re
