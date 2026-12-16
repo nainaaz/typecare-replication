@@ -16,5 +16,8 @@ Fill in the names. Be specific; several members may share a part.
 - Wrote the RQ5 analysis scripts (`rq5/scripts/`: results tables, McNemar tests, added-guess counts, Figure 1, per-problem export); found that the label-based "add new guesses" step explains most of the drop.
 - Wrote the RQ5 report section, its threats to validity and lessons learned, and the RQ5 slides.
 
-**[Name 4]**
-- RQ6 (mypy): [converter, runs, analysis]; [report sections].
+**Niharika**
+-RQ6 (mypy): designed the experiment and wrote the converter that lets TypeCare use mypy's error output in place of pyright's.
+-Ran the RQ6 experiments in Google Colab because COOK was unavailable at the time (notebook at rq6/project code.ipynb).
+-Wrote the RQ6 analysis in the same notebook, comparing the mypy results against the pyright baseline.
+-Wrote the RQ6 report section and the RQ6 slides.
