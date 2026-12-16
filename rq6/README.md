@@ -1,6 +1,6 @@
 # RQ6: Does TypeCare still help with mypy instead of pyright?
 
-Owner: Niharika Elangovan
+# Owner: Niharika Elangovan
 
 TypeCare uses pyright's error counts to reorder Tiger's guesses. It inserts each candidate type into the code, runs pyright, and moves down the candidates that cause more new errors. RQ6 replaces pyright with mypy and measures how much TypeCare still improves on Tiger alone. Only the checker changes. Tiger's saved top-10 guesses, the dataset and TypeCare's scoring stay the same.
 
@@ -13,16 +13,15 @@ Top-5	80.2	85.0	87.4	83.8
 What is in this folder
 Path	What it is
 project code.ipynb	The whole RQ6 experiment in one Google Colab notebook: setup, the mypy converter, the full run and the results table
-<results/…>	<result files, if you saved any: CSVs, log summaries>
 Why Colab and not COOK
 
 The COOK cluster was down when RQ6 had to be run, so the mypy run was done in Google Colab instead. The other RQs ran on COOK.
 
 # Environment
 	
-Machine	Google Colab, <CPU / GPU runtime>
-Python	<Colab's version, e.g. 3.12 — check with !python --version>
-mypy	<version — check with !mypy --version>
+Machine	Google Colab (standard runtime)
+Python	3.12
+mypy	Installed with pip in the notebook's setup cell (run !mypy --version to see the exact version)
 pyright	1.1.414 (comparison numbers only, from the RQ1 rerun on COOK)
 Authors' code	kupl/TypeCare commit 22199f8 (= v1.0.2 plus two README-only commits)
 
@@ -33,7 +32,7 @@ The pyright numbers we compare against come from the RQ1 rerun on COOK, so the t
 You don't install anything locally. The notebook's first cells do the setup:
 
 Clone the authors' code (kupl/TypeCare at commit 22199f8).
-Install the dependencies, including mypy==<version>.
+Install the dependencies, including mypy.
 Download the data (the same data as in the top-level README, "Get the code and data").
 What the notebook changes in TypeCare
 Part	Change
@@ -41,15 +40,15 @@ First pyright call	Replaced with mypy
 Second pyright call	Replaced with mypy
 Converter (new)	Turns mypy's output into pyright's format and maps mypy error codes onto pyright's, so the rest of TypeCare, including its error-counting score, runs unchanged
 Reproduce
-Open the notebook in Colab: Open in Colab
+Open project code.ipynb on GitHub and click the Open in Colab badge at the top of the notebook.
 Choose Runtime → Run all.
 Sanity check: the notebook first runs the README example. The correct type should move from 3rd to 1st.
 Full run: the notebook then runs mypy-based TypeCare on all 2,687 problems.
 Results table: the last cells print Table 1.
 
-Colab deletes its files when the session ends or the runtime resets. <If the notebook saves results to Google Drive, say so here; otherwise, note that the run should be finished in one session.>
+Colab deletes its files when the session ends or the runtime resets, so run the whole notebook in one session.
 
-How each report table is made
+# How each report table is made
 In the RQ6 report	Made by
 Table 1: top-1/3/5 for Tiger, pyright (paper and rerun) and mypy	The last cells of project code.ipynb. The pyright-rerun numbers come from RQ1.
 
