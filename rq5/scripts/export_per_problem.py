@@ -1,21 +1,3 @@
-"""Write rq5_per_problem.csv: one row per problem (2,687), with the rank of the first correct
-answer before TypeCare (Tiger alone) and after TypeCare in each of the 11 RQ5 runs.
-This lets anyone recompute Table 1, Table 2 and Figure 1 without the large .pkl files
-(see rq5_from_csv.py).
-
-Run from the TypeCare folder that holds output/tiger_result_hide{P}_seed{S}.pkl,
-with TypeCare's code importable (same setup as rq5_results.py):
-    python export_per_problem.py [out.csv]
-On a Python 3.11 machine:  python run_local.py export_per_problem.py [out.csv]
-
-Columns
-  repo_name, file_path, target, params   identify the problem
-  group            Elementary / Parametrized / User-defined (same split as the paper's Table 6)
-  before_rank      1-based rank of the first correct guess in Tiger's top 10 (blank = none)
-  after_rank_hP_sS rank of the first correct guess after TypeCare, run with P% hidden, seed S
-  top1_added_hP_sS 1 if TypeCare's top-1 answer is correct AND is a guess TypeCare added (not in Tiger's top 10)
-  any_added_hP_sS  1 if TypeCare added at least one guess for this problem
-"""
 import csv, pathlib, pickle, re, sys
 import __main__, analysis.run as R
 for n, o in vars(R).items():
