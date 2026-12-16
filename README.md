@@ -2,116 +2,38 @@
 
 Team Bit by Bit: Aparajita De, Naina Singh, Niharika Elangovan, Vidhika Tiwari.
 
-We replicate **"TypeCare: Boosting Python Type Inference Models via Context-Aware Re-Ranking and Augmentation"** by Wonseok Oh and Hakjoo Oh (ICSE 2026), using the authors' code (<https://github.com/kupl/TypeCare>, release `v1.0.2`) on the ManyTypes4Py test set (2,687 problems from 841 projects) with the **Tiger** model.
+We replicate **"TypeCare: Boosting Python Type Inference Models via Context-Aware Re-Ranking and Augmentation"** (Wonseok Oh and Hakjoo Oh, ICSE 2026; authors' code: <https://github.com/kupl/TypeCare>, release `v1.0.2`) on the ManyTypes4Py test set (2,687 problems, 841 projects) with the **Tiger** model, and extend it with two new questions.
 
-This repository holds only what we wrote or changed: scripts, patches, small result files and instructions. It does **not** contain the authors' code or the data (both are large; see "Get the code and data").
+## Research questions and answers
 
-## Research questions
+| RQ | Question | Answer | Folder |
+|---|---|---|---|
+| RQ1 | Does TypeCare make Tiger right more often? | Yes: top-1 67.8% to 80.3% (paper: 78.1%). We are 2.2 points above the paper. | [`rq1_rq2/`](rq1_rq2/) |
+| RQ2 | Does it help more on hard types? | Yes: gain +4.4 (elementary), +12.8 (parametrized), +26.4 (user-defined). | [`rq1_rq2/`](rq1_rq2/) |
+| RQ3 | Is counting errors better than discarding guesses that cause errors? | Yes, by 4.5 to 8.2 points. | [`rq3_rq4/`](rq3_rq4/) |
+| RQ4 | What do re-ranking and adding guesses each give? | +9.4 and +11.0 alone, +12.5 together (they overlap). | [`rq3_rq4/`](rq3_rq4/) |
+| RQ5 (new) | Does it help less when a project has fewer type labels? | Only when almost all are gone: keeps 97% of its gain with 25% of labels, loses about 40% with none. | [`rq5/`](rq5/) |
+| RQ6 (new) | Does it still help with mypy instead of pyright? | Yes, about half as much: +6.5 points top-1 against +12.5. | [`rq6/`](rq6/) |
 
-| RQ | Question | Paper table |
-|---|---|---|
-| RQ1 | Does TypeCare improve Tiger's top-1/3/5 accuracy? | Table 3 |
-| RQ2 | Does it help more on hard types (parametrized, user-defined) than easy ones? | Table 6 |
-| RQ3 | Is counting new type-checker errors better than discarding any guess that causes an error? | Table 8 |
-| RQ4 | How much do re-ranking and adding new guesses help alone and together? | Table 7 |
-| RQ5 (new) | Does TypeCare help less when a project has fewer type labels? | not in paper |
-| RQ6 (new) | Does it still help with mypy instead of pyright? | not in paper |
-
-## Main results (exact match, Tiger, 2,687 problems)
+## Main result (exact match, 2,687 problems)
 
 | | Top-1 | Top-3 | Top-5 |
 |---|---|---|---|
 | Tiger alone | 67.8% | 78.0% | 80.2% |
 | + TypeCare, paper (Table 3) | 78.1% | 83.7% | 85.0% |
 | + TypeCare, our rerun | 80.3% | 85.7% | 87.4% |
-| Difference (ours - paper), 95% CI | +2.20 (+1.49, +2.94) | +1.97 (+1.41, +2.61) | +2.46 (+1.86, +3.05) |
 
-Paired McNemar exact test (ours vs the authors' saved run): p = 1.8e-9 (top-1). Tiger alone is identical in both runs, so the gap comes from the TypeCare steps. A repeat run of one shard changed only 2 of 168 problems at top-1, so run-to-run noise is far smaller than the gap. We call RQ1 **qualitatively reproduced, not an exact numeric match** (our rule: match = within 1 point). RQ3/RQ4 tested the possible causes (`rq3_rq4/README.md`, section "Why full TypeCare is 80.3, not 78.1"): the pyright version does not matter (1.1.390 and 1.1.414 both give 80.2%), 289 leftover `<file>_<k>.py` copies in the released dataset explain about 0.9 points, and the rest is most likely because the authors' saved outputs came from slightly different code than release v1.0.2 (not proven).
+Our numbers are about 2 points above the paper's (paired McNemar p = 1.8e-9, so not chance). The pyright version does not explain it; leftover files in the released dataset explain about 0.9 points. Details in `rq3_rq4/README.md`.
 
-By type kind, top-1 (Tiger / paper / ours): elementary 88.2 / 92.0 / 92.6, parametrized 29.2 / 37.7 / 42.0, user-defined 55.3 / 78.1 / 81.7.
+## Where to find what
 
-Raw outputs: `rq1_rq2/results/`. RQ3-RQ6 numbers: see each folder's README (`rq3_rq4/`, `rq5/`, `rq6/`).
+| To reproduce | Go to |
+|---|---|
+| Install the authors' code, download the data, set up an environment | [`SETUP.md`](SETUP.md) (do this first) |
+| RQ1, RQ2 (Tables 1 and 3 of the report) | [`rq1_rq2/README.md`](rq1_rq2/README.md) |
+| RQ3, RQ4 (Tables 2, 4, 5) | [`rq3_rq4/README.md`](rq3_rq4/README.md) |
+| RQ5 (Figure 1, Tables 7 and 8) | [`rq5/README.md`](rq5/README.md) |
+| RQ6 (Table 9) | [`rq6/README.md`](rq6/README.md) |
+| Who did what | [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
 
-## Environment we used
-
-| | RQ1/RQ2 (`rq1_rq2/`) | RQ3/RQ4 (`rq3_rq4/`) | RQ5 (`rq5/`) | RQ6 (`rq6/`) |
-|---|---|---|---|---|
-| Machine | COOK, Slurm `gtx`, 4 CPUs per job | COOK, 4 CPUs per job | COOK, 8 CPUs, 1 GPU per run | Google Colab (COOK was down) |
-| Python | 3.11.13 | 3.11.13 | 3.13 | see `rq6/README.md` (the notebook builds a Python 3.10 environment) |
-| pyright | 1.1.414 | 1.1.390 (the version in the authors' saved outputs) and 1.1.414 | 1.1.414 | not used (mypy); comparison numbers come from RQ1 |
-| Other | libcst 0.4.2, numpy 1.26.4, scikit-learn 1.6.1 | libcst 0.4.2, numpy 1.26.4, scikit-learn 1.6.1 | libcst 1.9.0, numpy 2.5.5, scikit-learn 1.7.2 | see `rq6/README.md` |
-
-Each RQ compares runs made in the same environment. Numbers differ slightly between environments (for example, full TypeCare gets 80.3% top-1 in RQ1 and RQ3/RQ4 and 79.4% in RQ5), so do not mix them across RQs without saying so.
-
-## Get the code and data
-
-```bash
-# 1. Authors' code, pinned to the release we used
-git clone https://github.com/kupl/TypeCare.git ~/TypeCare
-cd ~/TypeCare && git checkout v1.0.2
-
-# 2. TypeT5 (imported by TypeCare)
-git clone https://github.com/utopia-group/TypeT5.git ~/TypeT5
-
-# 3. Authors' saved outputs (Tiger top-10 guesses, pyright results, pickles)
-wget https://github.com/kupl/TypeCare/releases/download/v1.0.2/pre_computed.tar.zst
-tar --zstd -xf pre_computed.tar.zst        # about 1.4 GB unpacked
-cp -r output output_authors                # keep the authors' pickles for comparison
-
-# 4. ManyTypes4Py dataset (7.2 GB) from Hugging Face: marinelay/TypeCare-Datasets
-hf download marinelay/TypeCare-Datasets ManyTypes4Py.tar.zst --repo-type dataset --local-dir .
-tar --zstd -xf ManyTypes4Py.tar.zst
-```
-
-Disk: about 25 GB. Delete the `.tar.zst` archives after unpacking.
-
-## Install (Linux / cluster)
-
-```bash
-# Python 3.11 environment (TypeCare breaks on 3.13: libcst 0.4.2 does not build)
-uv venv --python 3.11 venv && source venv/bin/activate
-grep -v -E "^(torchaudio|torchvision|triton|torchelastic|cmake|ninja|lintrunner|python-etcd)" requirements.txt > /tmp/req.txt
-uv pip install -r /tmp/req.txt libcst==0.4.2 pyright     # needs Rust (rustup) to build libcst
-uv pip install --no-deps -e ~/TypeT5
-
-# pyright's bundled node needs libatomic.so.1, missing on the cluster: use a self-contained node
-uv pip install nodejs-wheel-binaries
-export PATH="$VIRTUAL_ENV/lib/python3.11/site-packages/nodejs_wheel/bin:$PATH"
-export PYRIGHT_PYTHON_GLOBAL_NODE=1
-pyright --version
-
-# After the first run has downloaded the tokenizer, work offline
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-
-# Our one change for RQ1/RQ2 (cap the process pool at the CPUs Slurm gives us)
-bash /path/to/this/repo/rq1_rq2/apply_patches.sh
-```
-
-`rq1_rq2/cluster/setup_cluster.sh` automates all of this inside an `srun` session.
-
-## Reproduce RQ1 and RQ2
-
-Everything for RQ1 and RQ2 (owner Naina Singh) is in `rq1_rq2/`; its README has the exact commands, scripts and the output file behind each table. Short version: 16 Slurm shard jobs (`rq1_rq2/cluster/`), then `rq1_rq2/analysis/compare_rq1.py` for the paired comparison with the paper. Expected runtime: about 35 minutes on the cluster (about 7 hours on a laptop).
-
-## RQ3 to RQ6
-
-Each owner documents their exact commands, code changes (`.patch` files), outputs and the script behind each table in their folder: `rq3_rq4/README.md`, `rq5/README.md`, `rq6/README.md`.
-
-- **RQ3** (`rq3_rq4/`, owner Vidhika Tiwari): error counting vs strict rejection, using the authors' own `STATIC_CLASSIFICATION` switch. Counting wins by 4.5 / 6.8 / 8.2 points (top-1/3/5).
-- **RQ4** (`rq3_rq4/`): Tiger alone, re-ranking only, augmentation only and full TypeCare. The two parts overlap: +9.4 and +11.0 alone, +12.5 together.
-- **RQ5** (`rq5/`, owner Aparajita De): hide 0, 25, 50, 75, 100% of a project's type labels from TypeCare (SHA-256 of `seed:ID` picks which labels; seeds 1, 2, 3; env variables `TYPECARE_HIDE_PERCENT` and `TYPECARE_HIDE_SEED`); 11 runs. With 25% of labels left TypeCare keeps 97% of its gain.
-- **RQ6** (`rq6/`, owner Niharika Elangovan): pyright replaced by mypy through a converter to pyright's output format, run in a Google Colab notebook. mypy gives +6.5 points at top-1 against +12.5 with pyright.
-
-## Known issues and lessons
-
-- The authors' repository does not pin package versions; mismatched `tokenizers`, `huggingface_hub` and `scikit-learn` break it (`scikit-learn==1.6.1` is required for the trained models).
-- Outputs are Python pickles that only load with matching code and Python version.
-- The pyright step cannot resume if interrupted; RQ5 made it skip finished files.
-- The result path is fixed in `config.py`; concurrent runs overwrite each other unless the path includes the setting (RQ5 changed this).
-- The released ManyTypes4Py contains 289 leftover `<file>_<k>.py` copies from earlier TypeCare runs that later runs read as project context; removing them lowers full TypeCare from 80.3% to 79.4% top-1 (`rq3_rq4/README.md`).
-- The pipeline is not perfectly deterministic (small run-to-run changes, see above).
-- The paper is internally inconsistent in two places (Tiger+TypeCare top-1 is 75.8% in the introduction and 78.1% in Table 3; the biggest gain is 40.1% vs 41.2%). We compare against Table 3.
-
-## Contributions
-
-See `CONTRIBUTIONS.md` (also included as an appendix of the report).
+Each RQ folder has its own README with exact commands, the patch to the authors' code, the analysis scripts, and the small result files behind each table and figure. Different RQs were run in different environments (Python and pyright versions); each README and `SETUP.md` say which.

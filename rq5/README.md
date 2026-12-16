@@ -46,7 +46,7 @@ made in the RQ5 environment with each other, so this does not affect RQ5's concl
 
 ## Install (the RQ5 environment)
 
-The RQ5 numbers come from this environment, not the Python 3.11 one in the top-level README. The RQ5 code
+The RQ5 numbers come from this environment, not the Python 3.11 one in `SETUP.md`. The RQ5 code
 also runs there, but expect top-1 numbers about 1 point different (see above).
 
 ```bash
@@ -80,7 +80,7 @@ With both unset (or 0) nothing is hidden and TypeCare behaves like the authors' 
 
 ## Reproduce
 
-Assumes the authors' code and data are set up as in the top-level README ("Get the code and data",
+Assumes the authors' code and data are set up as in `SETUP.md` ("Get the code and data",
 "Install") in `~/TypeCare`, and this repo is cloned to `~/typecare-replication`. In the `.sbatch` files,
 replace `/nfs/cook-home/aparajitade/typecare-packages` with your own package folder and make sure
 `TypeT5/src` is on `PYTHONPATH`.

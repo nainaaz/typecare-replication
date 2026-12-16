@@ -58,7 +58,7 @@ We tested each candidate explanation directly (top-1 exact):
 
 - In 729 of 2,687 problems our augmentation suggests different types from the authors' saved `candidate_types.json`; in 558 of these the authors suggested none.
 - The authors' saved pickle also uses a different file-path format (`repos/<repo>/…`) from the released data.
-- This also means the top-level README's "pyright not pinned" explanation for RQ1 does not hold.
+- This also means the earlier "pyright not pinned" explanation for RQ1 does not hold.
 - RQ3 and RQ4 compare our own runs with each other, so their conclusions do not depend on this gap.
 
 ## Environment
@@ -104,7 +104,7 @@ Runtime: 17 to 87 min per job. All 31 jobs plus the diagnostic run took about 3 
 
 ## Reproduce
 
-Get the code and data as in the top-level README (TypeCare `v1.0.2`, TypeT5, `pre_computed.tar.zst`, `ManyTypes4Py.tar.zst`). Then, on COOK:
+Get the code and data as in `SETUP.md` (TypeCare `v1.0.2`, TypeT5, `pre_computed.tar.zst`, `ManyTypes4Py.tar.zst`). Then, on COOK:
 
 ```bash
 cd ~/TypeCare && git checkout v1.0.2

@@ -33,7 +33,7 @@ You don't install anything locally. The notebook's first cells do the setup:
 
 Clone the authors' code (kupl/TypeCare at commit 22199f8).
 Install the dependencies, including mypy.
-Download the data (the same data as in the top-level README, "Get the code and data").
+Download the data (the same data as in `SETUP.md`, "Get the code and data").
 What the notebook changes in TypeCare
 Part	Change
 First pyright call	Replaced with mypy

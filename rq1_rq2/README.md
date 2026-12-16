@@ -1,6 +1,6 @@
 # RQ1 and RQ2: does TypeCare improve Tiger, and more on hard types?
 
-Owner: Naina Singh. Replicates the paper's Table 3 (RQ1) and Table 6 (RQ2) with the authors' code (release v1.0.2) on all 2,687 ManyTypes4Py test problems. Set up the authors' code, data and environment first with the top-level `README.md` ("Get the code and data", "Install").
+Owner: Naina Singh. Replicates the paper's Table 3 (RQ1) and Table 6 (RQ2) with the authors' code (release v1.0.2) on all 2,687 ManyTypes4Py test problems. Set up the authors' code, data and environment first with `SETUP.md` in the repo root.
 
 | Folder / file | What it is |
 |---|---|

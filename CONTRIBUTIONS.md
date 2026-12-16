@@ -5,7 +5,7 @@ We shared most of the work. All four members contributed to the mid-point report
 **Naina Singh**
 - Got the authors' code running on the COOK cluster (Python 3.11 environment, pyright/node fix, data download, `Pool()` patch).
 - Wrote the sharded RQ1 pipeline (`rq1_rq2/cluster/`), ran the full Tiger rerun on 2,687 problems and the repeat-run check; wrote `rq1_rq2/analysis/compare_rq1.py` (paired McNemar tests, bootstrap intervals); analysed RQ1 and RQ2.
-- Created the replication repository and its top-level README, and merged the team's sections into the final report and the slides.
+- Created the replication repository and its README files, and merged the team's sections into the final report and the slides.
 
 **Vidhika Tiwari**
 - RQ3 (error counting vs strict rejection) and RQ4 (re-ranking vs augmentation): set up a separate pinned COOK environment (Python 3.11.13, libcst 0.4.2 built with Rust, pyright 1.1.390); added configuration modes to the authors' re-ranker using its own switches, a per-problem exporter cross-checked against the authors' evaluation, and 15 unit tests (`rq3_rq4/rq3_rq4.patch`, `rq3_rq4/tests/`).
