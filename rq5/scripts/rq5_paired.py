@@ -1,6 +1,3 @@
-"""RQ5 Table 2: problem-by-problem top-1 changes vs. the full-label run (exact McNemar tests)
-and how many top-1 answers come from candidates TypeCare added (not in Tiger top 10).
-Run like rq5_results.py, from the folder that holds output/ (on the Mac: python run_local.py rq5_paired.py)."""
 import sys, pathlib, pickle, math, re
 from collections import Counter
 sys.modules.setdefault("pathlib._local", pathlib)
