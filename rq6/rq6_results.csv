@@ -1,0 +1,4 @@
+metric,tiger_alone,typecare_pyright_paper,typecare_pyright_our_rerun,typecare_mypy,gain_pyright_rerun_pts,gain_mypy_pts
+top1,67.8,78.1,80.3,74.3,12.5,6.5
+top3,78.0,83.7,85.7,82.2,7.7,4.2
+top5,80.2,85.0,87.4,83.8,7.2,3.6
