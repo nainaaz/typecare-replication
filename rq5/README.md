@@ -23,6 +23,7 @@ labels left it is slightly *better* than with all of them (+1.5 points, all 3 se
 | `scripts/export_per_problem.py` | writes `rq5_per_problem.csv` (one row per problem) from the `.pkl` results |
 | `scripts/rq5_from_csv.py` | recomputes Table 1 and Table 2 from `rq5_per_problem.csv` alone (no pickles, standard library only) |
 | `scripts/run_local.py` | wrapper to run the pickle scripts on Python 3.11 (the pickles were written by 3.13) |
+| `requirements_cook.txt` | exact versions of the packages we installed on COOK (`pip list --format=freeze`) |
 | `results/` | small result files: CSVs, Table 2 text, figures, and the closing summary of each run's log |
 
 ## Environment
@@ -34,13 +35,30 @@ labels left it is slightly *better* than with all of them (+1.5 points, all 3 se
 | pyright | 1.1.414 |
 | numpy | 2.5.5 |
 | scikit-learn | 1.7.2. TypeCare's saved models were made with 1.6.1, so they load with an `InconsistentVersionWarning` (seen in every run log) |
-| Other packages | installed with `pip install --target` into a personal folder (`typecare-packages`, put on `PYTHONPATH` and `PATH` in the `.sbatch` files) |
+| libcst | 1.9.0 (newer than the 0.4.2 in the top-level setup; this is what builds on Python 3.13) |
+| Other packages | the COOK module provides Python, PyTorch and scikit-learn; the other 73 packages, with exact versions, are in `requirements_cook.txt`, installed into a personal folder (`typecare-packages`) that the `.sbatch` files put on `PYTHONPATH` and `PATH` |
 | Authors' code | `kupl/TypeCare` commit `22199f8` (= `v1.0.2` plus two README-only commits; `rq5.patch` applies cleanly to `v1.0.2`) |
 
 This is **not** the same environment as the RQ1/RQ2 rerun in `cluster/`: pyright is the same (1.1.414), but
 Python (3.13.15 vs. 3.11.13), numpy (2.5.5 vs. 1.26.4) and scikit-learn (1.7.2 vs. 1.6.1) differ.
 Our full-label run (0% hidden) gives top-1 79.4%, while the RQ1 rerun gives 80.3%. RQ5 only compares runs
 made in the RQ5 environment with each other, so this does not affect RQ5's conclusions.
+
+## Install (the RQ5 environment)
+
+The RQ5 numbers come from this environment, not the Python 3.11 one in the top-level README. The RQ5 code
+also runs there, but expect top-1 numbers about 1 point different (see above).
+
+```bash
+# on COOK
+module load llm-r580/2026.09            # Python 3.13.15, PyTorch, scikit-learn 1.7.2
+pip install --target ~/typecare-packages -r ~/typecare-replication/rq5/requirements_cook.txt
+export PYTHONPATH="$HOME/TypeCare/TypeT5/src:$HOME/typecare-packages:$PYTHONPATH"
+export PATH="$HOME/typecare-packages/bin:$PATH"
+python --version; pyright --version     # expect 3.13.15 and 1.1.414
+```
+
+If you use another folder than `~/typecare-packages`, change the two paths in the `.sbatch` files to match.
 
 ## What `rq5.patch` changes
 
