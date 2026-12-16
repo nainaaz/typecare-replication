@@ -1,11 +1,12 @@
-# Contributions statement (draft: all four members must agree before submission)
+# Contributions statement
 
-Fill in the names. Be specific; several members may share a part.
+All four members agree on this statement. Several members may share a part.
 
-**[Name 1]**
+**Naina Singh**
 - Got the authors' code running on the COOK cluster (Python 3.11 environment, pyright/node fix, data download, `Pool()` patch).
 - Wrote the sharded RQ1 pipeline (`cluster/`) and ran the full Tiger rerun on 2,687 problems; wrote `analysis/compare_rq1.py` (paired McNemar tests, bootstrap CIs) and ran the repeat-run check.
-- Analysed RQ1 and RQ2; assembled the presentation; [report sections].
+- Analysed RQ1 and RQ2 (Tables 3 and 6 of the paper); assembled the final presentation and this repository.
+- Wrote the report's Introduction, Replication setup, RQ1 and RQ2 sections and the Related work, Discussion and Conclusion, and merged the team's sections into one report.
 
 **Vidhika Tiwari**
 - RQ3 (error counting vs strict rejection) and RQ4 (re-ranking vs augmentation): set up a separate pinned COOK environment (Python 3.11.13, libcst 0.4.2 built with Rust, pyright 1.1.390); added configuration modes to the authors' re-ranker using its own switches, a per-problem exporter cross-checked against the authors' evaluation, and 15 unit tests (`rq3_rq4/rq3_rq4.patch`, `rq3_rq4/tests/`).
@@ -20,8 +21,8 @@ Fill in the names. Be specific; several members may share a part.
 - Wrote the RQ5 analysis scripts (`rq5/scripts/`: results tables, McNemar tests, added-guess counts, Figure 1, per-problem export); found that the label-based "add new guesses" step explains most of the drop.
 - Wrote the RQ5 report section, its threats to validity and lessons learned, and the RQ5 slides.
 
-**Niharika**
--RQ6 (mypy): designed the experiment and wrote the converter that lets TypeCare use mypy's error output in place of pyright's.
--Ran the RQ6 experiments in Google Colab because COOK was unavailable at the time (notebook at rq6/project code.ipynb).
--Wrote the RQ6 analysis in the same notebook, comparing the mypy results against the pyright baseline.
--Wrote the RQ6 report section and the RQ6 slides.
+**Niharika Elangovan**
+- RQ6 (mypy): designed the experiment and wrote the converter that lets TypeCare use mypy's error output in place of pyright's.
+- Ran the RQ6 experiments in Google Colab because COOK was unavailable at the time (notebook at rq6/project code.ipynb).
+- Wrote the RQ6 analysis in the same notebook, comparing the mypy results against the pyright baseline.
+- Wrote the RQ6 report section and the RQ6 slides.

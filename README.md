@@ -26,7 +26,7 @@ This repository holds only what we wrote or changed: scripts, patches, small res
 | + TypeCare, our rerun | 80.3% | 85.7% | 87.4% |
 | Difference (ours - paper), 95% CI | +2.20 (+1.49, +2.94) | +1.97 (+1.41, +2.61) | +2.46 (+1.86, +3.05) |
 
-Paired McNemar exact test (ours vs the authors' saved run): p = 1.8e-9 (top-1). Tiger alone is identical in both runs, so the gap comes from the TypeCare steps. A repeat run of one shard changed only 2 of 168 problems at top-1, so run-to-run noise is far smaller than the gap. We call RQ1 **qualitatively reproduced, not an exact numeric match** (our rule: match = within 1 point). The authors do not pin pyright's version, which is our leading but unproven explanation.
+Paired McNemar exact test (ours vs the authors' saved run): p = 1.8e-9 (top-1). Tiger alone is identical in both runs, so the gap comes from the TypeCare steps. A repeat run of one shard changed only 2 of 168 problems at top-1, so run-to-run noise is far smaller than the gap. We call RQ1 **qualitatively reproduced, not an exact numeric match** (our rule: match = within 1 point). RQ3/RQ4 tested the possible causes (`rq3_rq4/README.md`, section "Why full TypeCare is 80.3, not 78.1"): the pyright version does not matter (1.1.390 and 1.1.414 both give 80.2%), 289 leftover `<file>_<k>.py` copies in the released dataset explain about 0.9 points, and the rest is most likely because the authors' saved outputs came from slightly different code than release v1.0.2 (not proven).
 
 By type kind, top-1 (Tiger / paper / ours): elementary 88.2 / 92.0 / 92.6, parametrized 29.2 / 37.7 / 42.0, user-defined 55.3 / 78.1 / 81.7.
 
@@ -34,14 +34,14 @@ Raw outputs: `results/`. RQ3-RQ6 numbers: see each folder's README (`rq3_rq4/`, 
 
 ## Environment we used
 
-| | RQ1/RQ2 (this repo's `cluster/` scripts) | RQ3-RQ6 |
-|---|---|---|
-| Machine | UMass COOK cluster, Slurm, `gtx` partition, 4 CPUs per job (no GPU needed) | see each folder's README |
-| Python | 3.11.13 | see each folder's README (state it exactly: 3.11 vs 3.13) |
-| pyright | 1.1.414 | see each folder's README |
-| Other | libcst 0.4.2 (needs the Rust compiler to build), numpy 1.26.4, scikit-learn 1.6.1 | |
+| | RQ1/RQ2 (`cluster/`) | RQ3/RQ4 (`rq3_rq4/`) | RQ5 (`rq5/`) | RQ6 (`rq6/`) |
+|---|---|---|---|---|
+| Machine | COOK, Slurm `gtx`, 4 CPUs per job | COOK, 4 CPUs per job | COOK, 8 CPUs, 1 GPU per run | Google Colab (COOK was down) |
+| Python | 3.11.13 | 3.11.13 | 3.13 | see `rq6/README.md` (the notebook builds a Python 3.10 environment) |
+| pyright | 1.1.414 | 1.1.390 (the version in the authors' saved outputs) and 1.1.414 | 1.1.414 | not used (mypy); comparison numbers come from RQ1 |
+| Other | libcst 0.4.2, numpy 1.26.4, scikit-learn 1.6.1 | libcst 0.4.2, numpy 1.26.4, scikit-learn 1.6.1 | libcst 1.9.0, numpy 2.5.5, scikit-learn 1.7.2 | see `rq6/README.md` |
 
-Report the exact versions for every result in the paper. They differ between runs and may explain the gap to the paper.
+Each RQ compares runs made in the same environment. Numbers differ slightly between environments (for example, full TypeCare gets 80.3% top-1 in RQ1 and RQ3/RQ4 and 79.4% in RQ5), so do not mix them across RQs without saying so.
 
 ## Get the code and data
 
@@ -113,12 +113,12 @@ Expected runtime: about 35 minutes on the cluster (about 7 hours on a laptop).
 
 ## RQ3 to RQ6
 
-Each owner documents their exact commands, the files they change in the authors' code (as `.patch` files), where the outputs are written and which table or figure each one produces in `rq3_rq4/README.md`, `rq5/README.md` and `rq6/README.md`. Short descriptions:
+Each owner documents their exact commands, code changes (`.patch` files), outputs and the script behind each table in their folder: `rq3_rq4/README.md`, `rq5/README.md`, `rq6/README.md`.
 
-- **RQ3**: same pipeline run twice, with the authors' default error counting and with strict rejection (the code's own `STATIC_CLASSIFICATION` switch).
-- **RQ4**: four configurations (Tiger alone, re-ranking only, augmentation only, full TypeCare).
-- **RQ5**: hide 0, 25, 50, 75, 100% of a project's type labels from TypeCare (SHA-256 of `seed:ID` picks which labels; seeds 1, 2, 3; env variables `TYPECARE_HIDE_PERCENT` and `TYPECARE_HIDE_SEED`); 11 runs.
-- **RQ6**: pyright replaced by mypy through a converter to pyright's output format.
+- **RQ3** (`rq3_rq4/`, owner Vidhika Tiwari): error counting vs strict rejection, using the authors' own `STATIC_CLASSIFICATION` switch. Counting wins by 4.5 / 6.8 / 8.2 points (top-1/3/5).
+- **RQ4** (`rq3_rq4/`): Tiger alone, re-ranking only, augmentation only and full TypeCare. The two parts overlap: +9.4 and +11.0 alone, +12.5 together.
+- **RQ5** (`rq5/`, owner Aparajita De): hide 0, 25, 50, 75, 100% of a project's type labels from TypeCare (SHA-256 of `seed:ID` picks which labels; seeds 1, 2, 3; env variables `TYPECARE_HIDE_PERCENT` and `TYPECARE_HIDE_SEED`); 11 runs. With 25% of labels left TypeCare keeps 97% of its gain.
+- **RQ6** (`rq6/`, owner Niharika Elangovan): pyright replaced by mypy through a converter to pyright's output format, run in a Google Colab notebook. mypy gives +6.5 points at top-1 against +12.5 with pyright.
 
 ## Known issues and lessons
 
@@ -126,6 +126,7 @@ Each owner documents their exact commands, the files they change in the authors'
 - Outputs are Python pickles that only load with matching code and Python version.
 - The pyright step cannot resume if interrupted; RQ5 made it skip finished files.
 - The result path is fixed in `config.py`; concurrent runs overwrite each other unless the path includes the setting (RQ5 changed this).
+- The released ManyTypes4Py contains 289 leftover `<file>_<k>.py` copies from earlier TypeCare runs that later runs read as project context; removing them lowers full TypeCare from 80.3% to 79.4% top-1 (`rq3_rq4/README.md`).
 - The pipeline is not perfectly deterministic (small run-to-run changes, see above).
 - The paper is internally inconsistent in two places (Tiger+TypeCare top-1 is 75.8% in the introduction and 78.1% in Table 3; the biggest gain is 40.1% vs 41.2%). We compare against Table 3.
 
