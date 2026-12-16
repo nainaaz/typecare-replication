@@ -1,5 +1,3 @@
-"""Report version of the RQ5 figure (no built-in title/footnote; the LaTeX caption carries them).
-Reads rq5_summary.csv written by rq5_results.py. Usage: python make_report_figure.py path/to/rq5_summary.csv"""
 import csv, sys
 import matplotlib
 matplotlib.use("Agg")
