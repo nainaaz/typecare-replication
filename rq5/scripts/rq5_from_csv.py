@@ -1,13 +1,3 @@
-"""Recompute every RQ5 number in the report from results/rq5_per_problem.csv alone
-(no TypeCare code, no .pkl files, standard library only).
-
-    python rq5_from_csv.py ../results/rq5_per_problem.csv [out_dir]
-
-Writes to out_dir (default: current folder):
-  rq5_runs.csv        top-k before/after/gain per run and type group  (same as rq5_results.py)
-  rq5_summary.csv     mean and SD over seeds per hiding level         (Table 1; input of make_report_figure.py)
-  rq5_table2.txt      exact McNemar tests vs. the full-label run, and added-guess counts (Table 2)
-"""
 import csv, math, statistics, sys
 from collections import defaultdict
 from pathlib import Path
