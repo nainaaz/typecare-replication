@@ -15,7 +15,7 @@ def hit(rank, k):
 def pct(sel, col, k):
     return 100.0 * sum(hit(r[col], k) for r in sel) / len(sel)
 
-# ---- Table 1 inputs: same rounding as rq5_results.py
+# ---- Table 7 inputs: same rounding as rq5_results.py
 per_run = []
 for h, s in runs:
     for g in GROUPS:
@@ -40,7 +40,7 @@ for name, data in [("rq5_runs.csv", per_run), ("rq5_summary.csv", summary)]:
         w = csv.DictWriter(f, fieldnames=list(data[0]))
         w.writeheader(); w.writerows(data)
 
-# ---- Table 2: exact two-sided McNemar test on top-1 correctness vs. the full-label run (hide 0, seed 0)
+# ---- Table 8: exact two-sided McNemar test on top-1 correctness vs. the full-label run (hide 0, seed 0)
 def mcnemar(b, c):
     n, k = b + c, min(b, c)
     return 1.0 if n == 0 else min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)

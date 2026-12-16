@@ -17,14 +17,14 @@ labels left it is slightly *better* than with all of them (+1.5 points, all 3 se
 | `slurm/tiger-pre.sbatch` | pyright pre-analysis, split into 4 parallel jobs |
 | `slurm/rq5-one.sbatch` | one RQ5 run: `sbatch rq5-one.sbatch <hide%> <seed>` |
 | `slurm/rq5.sbatch` | all 11 RQ5 runs in one job, skipping runs that already finished |
-| `scripts/rq5_results.py` | reads the 11 `.pkl` results, writes `rq5_runs.csv`, `rq5_summary.csv` (Table 1) and `rq5_gain.png/pdf` (slide figure) |
-| `scripts/rq5_paired.py` | reads the `.pkl` results, prints the 10 McNemar tests and added-guess counts (Table 2) |
+| `scripts/rq5_results.py` | reads the 11 `.pkl` results, writes `rq5_runs.csv`, `rq5_summary.csv` (Table 7) and `rq5_gain.png/pdf` (slide figure) |
+| `scripts/rq5_paired.py` | reads the `.pkl` results, prints the 10 McNemar tests and added-guess counts (Table 8) |
 | `scripts/make_report_figure.py` | Figure 1 of the report, from `rq5_summary.csv` |
 | `scripts/export_per_problem.py` | writes `rq5_per_problem.csv` (one row per problem) from the `.pkl` results |
-| `scripts/rq5_from_csv.py` | recomputes Table 1 and Table 2 from `rq5_per_problem.csv` alone (no pickles, standard library only) |
+| `scripts/rq5_from_csv.py` | recomputes Table 7 and Table 8 from `rq5_per_problem.csv` alone (no pickles, standard library only) |
 | `scripts/run_local.py` | wrapper to run the pickle scripts on Python 3.11 (the pickles were written by 3.13) |
 | `requirements_cook.txt` | exact versions of the packages we installed on COOK (`pip list --format=freeze`) |
-| `results/` | small result files: CSVs, Table 2 text, figures, and the closing summary of each run's log |
+| `results/` | small result files: CSVs, Table 8 text, figures, and the closing summary of each run's log |
 
 ## Environment
 
@@ -118,7 +118,7 @@ prints TypeCare's top-k tables; those summaries are in `results/log_summaries/`.
 # 3. Tables and figures, from ~/TypeCare (the scripts need TypeCare's classes to load the .pkl files)
 cp ~/typecare-replication/rq5/scripts/*.py .
 python rq5_results.py                                  # rq5_out/rq5_runs.csv, rq5_summary.csv, rq5_gain.png/pdf
-python rq5_paired.py                                   # Table 2: McNemar tests and added guesses (printed)
+python rq5_paired.py                                   # Table 8: McNemar tests and added guesses (printed)
 python make_report_figure.py rq5_out/rq5_summary.csv   # Figure 1: rq5_gain_report.pdf/png
 python export_per_problem.py rq5_per_problem.csv       # per-problem CSV
 ```
@@ -133,20 +133,20 @@ for the figure):
 
 ```bash
 cd ~/typecare-replication/rq5/results
-python3 ../scripts/rq5_from_csv.py rq5_per_problem.csv /tmp/rq5_check   # Table 1 CSVs and Table 2
+python3 ../scripts/rq5_from_csv.py rq5_per_problem.csv /tmp/rq5_check   # Table 7 CSVs and Table 8
 python3 ../scripts/make_report_figure.py /tmp/rq5_check/rq5_summary.csv  # Figure 1
 ```
 
 We checked that this gives files identical to `results/rq5_runs.csv` and `results/rq5_summary.csv`, the
-same Table 2 as `rq5_paired.py`, and the same Figure 1.
+same Table 8 as `rq5_paired.py`, and the same Figure 1.
 
 ## How each report table and figure is made
 
-| In the RQ5 report | Made by | File in `results/` |
+| In the final report (Section 4.2) | Made by | File in `results/` |
 |---|---|---|
 | Figure 1: gain over Tiger vs. labels left, top-1/3/5, by type group, mean and SD over seeds | `make_report_figure.py` on `rq5_summary.csv` | `rq5_gain_report.pdf/png` |
-| Table 1: gain in points by labels left and type group | `rq5_results.py` or `rq5_from_csv.py` (columns `gain_mean`, `gain_sd`) | `rq5_summary.csv` (per run: `rq5_runs.csv`) |
-| Table 2: top-1 changes vs. the full-label run, McNemar p, added guesses | `rq5_paired.py` or `rq5_from_csv.py` | `rq5_table2.txt`, `rq5_paired_output.txt` |
+| Table 7: gain in points by labels left and type group | `rq5_results.py` or `rq5_from_csv.py` (columns `gain_mean`, `gain_sd`) | `rq5_summary.csv` (per run: `rq5_runs.csv`) |
+| Table 8: top-1 changes vs. the full-label run, McNemar p, added guesses | `rq5_paired.py` or `rq5_from_csv.py` | `rq5_table2.txt`, `rq5_paired_output.txt` |
 | RQ5 results slide figure | `rq5_results.py` | `rq5_gain.png/pdf` |
 
 **Statistics.** Top-k accuracy follows TypeCare's own evaluation, exact match: a problem is correct at k if
