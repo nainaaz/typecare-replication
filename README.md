@@ -30,11 +30,11 @@ Paired McNemar exact test (ours vs the authors' saved run): p = 1.8e-9 (top-1). 
 
 By type kind, top-1 (Tiger / paper / ours): elementary 88.2 / 92.0 / 92.6, parametrized 29.2 / 37.7 / 42.0, user-defined 55.3 / 78.1 / 81.7.
 
-Raw outputs: `results/`. RQ3-RQ6 numbers: see each folder's README (`rq3_rq4/`, `rq5/`, `rq6/`).
+Raw outputs: `rq1_rq2/results/`. RQ3-RQ6 numbers: see each folder's README (`rq3_rq4/`, `rq5/`, `rq6/`).
 
 ## Environment we used
 
-| | RQ1/RQ2 (`cluster/`) | RQ3/RQ4 (`rq3_rq4/`) | RQ5 (`rq5/`) | RQ6 (`rq6/`) |
+| | RQ1/RQ2 (`rq1_rq2/`) | RQ3/RQ4 (`rq3_rq4/`) | RQ5 (`rq5/`) | RQ6 (`rq6/`) |
 |---|---|---|---|---|
 | Machine | COOK, Slurm `gtx`, 4 CPUs per job | COOK, 4 CPUs per job | COOK, 8 CPUs, 1 GPU per run | Google Colab (COOK was down) |
 | Python | 3.11.13 | 3.11.13 | 3.13 | see `rq6/README.md` (the notebook builds a Python 3.10 environment) |
@@ -84,32 +84,14 @@ pyright --version
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 
 # Our one change for RQ1/RQ2 (cap the process pool at the CPUs Slurm gives us)
-bash /path/to/this/repo/patches/apply_patches.sh
+bash /path/to/this/repo/rq1_rq2/apply_patches.sh
 ```
 
-`cluster/setup_cluster.sh` automates all of this inside an `srun` session.
+`rq1_rq2/cluster/setup_cluster.sh` automates all of this inside an `srun` session.
 
 ## Reproduce RQ1 and RQ2
 
-The cluster allows 2 hours per job, so we split the 2,687 problems into 16 shards (about 168 problems each, whole projects kept together).
-
-```bash
-# on the cluster: copy the scripts from cluster/ to your home directory (~), then
-mkdir -p ~/TypeCare/logs && cd ~/TypeCare
-JOB=$(sbatch --parsable ~/rq1_array.sbatch)                  # 16 shard jobs, 4 at a time, about 5-8 min each
-sbatch --dependency=afterok:$JOB ~/rq1_merge.sbatch          # runs after all shards succeed
-# when logs/DONE exists:
-python /path/to/this/repo/analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
-```
-
-- `cluster/shard_tiger.py` runs `TigerAnalysis.get_after_solutions()` on one shard (whole projects, balanced by size) and pickles it to `output/tiger_shardN.pkl`.
-- `cluster/rq1_merge.sbatch` records versions (`logs/versions.txt`), evaluates the authors' saved result (`python -m analysis.run --evaluate` -> `logs/eval_authors.txt`), merges our shards with `cluster/merge_tiger.py`, evaluates again (`logs/eval_ours.txt`) and diffs the two (`logs/diff.txt`).
-- Our evaluation output, Table 3 and Table 6 style, is in `results/rq1_rq2_tables_summary.txt`.
-- `analysis/compare_rq1.py` pairs every problem with the authors' saved result and prints top-1/3/5 differences, bootstrap 95% CIs and McNemar p-values (`results/rq1_paired_comparison.txt`).
-- Repeat-run check (one shard run twice): `results/rq1_repeat_run_shard0.txt`.
-- The sbatch files request `--gres=gpu:1` on the `gtx` partition because that is the partition we had; TypeCare itself is CPU-only. Remove that line if you have a CPU partition.
-
-Expected runtime: about 35 minutes on the cluster (about 7 hours on a laptop).
+Everything for RQ1 and RQ2 (owner Naina Singh) is in `rq1_rq2/`; its README has the exact commands, scripts and the output file behind each table. Short version: 16 Slurm shard jobs (`rq1_rq2/cluster/`), then `rq1_rq2/analysis/compare_rq1.py` for the paired comparison with the paper. Expected runtime: about 35 minutes on the cluster (about 7 hours on a laptop).
 
 ## RQ3 to RQ6
 

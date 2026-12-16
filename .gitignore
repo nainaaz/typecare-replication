@@ -11,7 +11,7 @@ venv/
 .venv/
 __pycache__/
 *.pyc
-# logs from cluster runs (keep the small summaries in results/)
+# logs from cluster runs (keep the small summaries in rq1_rq2/results/)
 logs/
 *.out
 *.err

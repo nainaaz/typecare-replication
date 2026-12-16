@@ -39,7 +39,7 @@ labels left it is slightly *better* than with all of them (+1.5 points, all 3 se
 | Other packages | the COOK module provides Python, PyTorch and scikit-learn; the other 73 packages, with exact versions, are in `requirements_cook.txt`, installed into a personal folder (`typecare-packages`) that the `.sbatch` files put on `PYTHONPATH` and `PATH` |
 | Authors' code | `kupl/TypeCare` commit `22199f8` (= `v1.0.2` plus two README-only commits; `rq5.patch` applies cleanly to `v1.0.2`) |
 
-This is **not** the same environment as the RQ1/RQ2 rerun in `cluster/`: pyright is the same (1.1.414), but
+This is **not** the same environment as the RQ1/RQ2 rerun in `rq1_rq2/`: pyright is the same (1.1.414), but
 Python (3.13.15 vs. 3.11.13), numpy (2.5.5 vs. 1.26.4) and scikit-learn (1.7.2 vs. 1.6.1) differ.
 Our full-label run (0% hidden) gives top-1 79.4%, while the RQ1 rerun gives 80.3%. RQ5 only compares runs
 made in the RQ5 environment with each other, so this does not affect RQ5's conclusions.

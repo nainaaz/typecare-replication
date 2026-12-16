@@ -1,4 +1,4 @@
-# output of: python analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
+# output of: python rq1_rq2/analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
 authors 2687 | ours 2687 | matched 2687
 
 == Exact top-1 ==  Tiger alone identical in both runs: True

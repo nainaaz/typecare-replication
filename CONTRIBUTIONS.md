@@ -4,7 +4,7 @@ We shared most of the work. All four members contributed to the mid-point report
 
 **Naina Singh**
 - Got the authors' code running on the COOK cluster (Python 3.11 environment, pyright/node fix, data download, `Pool()` patch).
-- Wrote the sharded RQ1 pipeline (`cluster/`), ran the full Tiger rerun on 2,687 problems and the repeat-run check; wrote `analysis/compare_rq1.py` (paired McNemar tests, bootstrap intervals); analysed RQ1 and RQ2.
+- Wrote the sharded RQ1 pipeline (`rq1_rq2/cluster/`), ran the full Tiger rerun on 2,687 problems and the repeat-run check; wrote `rq1_rq2/analysis/compare_rq1.py` (paired McNemar tests, bootstrap intervals); analysed RQ1 and RQ2.
 - Created the replication repository and its top-level README, and merged the team's sections into the final report and the slides.
 
 **Vidhika Tiwari**

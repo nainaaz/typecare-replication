@@ -1,7 +1,7 @@
 """Paired comparison: our Tiger+TypeCare rerun vs the authors' saved result.
 
 Run from inside the authors' TypeCare checkout (it imports analysis.run to unpickle):
-    python analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
+    python rq1_rq2/analysis/compare_rq1.py output_authors/tiger_result.pkl output/tiger_result.pkl
 """
 import sys, os, pickle, random
 from math import comb
