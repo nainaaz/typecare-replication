@@ -44,7 +44,7 @@ Open project code.ipynb on GitHub and click the Open in Colab badge at the top o
 Choose Runtime → Run all.
 Sanity check: the notebook first runs the README example. The correct type should move from 3rd to 1st.
 Full run: the notebook then runs mypy-based TypeCare on all 2,687 problems.
-Results table: the last cell (`analysis.run --tool=tiger`) prints TypeCare's top-1/3/5 tables; the mypy column of Table 1 comes from that output. The saved notebook does not keep cell outputs, so run it to regenerate them.
+Results table: the last cell (`analysis.run --tool=tiger`) prints TypeCare's top-1/3/5 tables; the mypy column of Table 1 comes from that output. The final numbers are also saved in `rq6_results.csv` in this folder.
 
 Colab deletes its files when the session ends or the runtime resets, so run the whole notebook in one session.
 
