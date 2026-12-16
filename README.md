@@ -8,22 +8,12 @@ We replicate **"TypeCare: Boosting Python Type Inference Models via Context-Awar
 
 | RQ | Question | Answer | Folder |
 |---|---|---|---|
-| RQ1 | Does TypeCare make Tiger right more often? | Yes: top-1 67.8% to 80.3% (paper: 78.1%). We are 2.2 points above the paper. | [`rq1_rq2/`](rq1_rq2/) |
+| RQ1 | Does TypeCare make Tiger right more often? | Yes: top-1 67.8% to 80.3% (paper: 78.1%). We are 2.2 points above the paper; about 0.9 of it comes from leftover files in the released dataset (details in `rq3_rq4/`). | [`rq1_rq2/`](rq1_rq2/) |
 | RQ2 | Does it help more on hard types? | Yes: gain +4.4 (elementary), +12.8 (parametrized), +26.4 (user-defined). | [`rq1_rq2/`](rq1_rq2/) |
 | RQ3 | Is counting errors better than discarding guesses that cause errors? | Yes, by 4.5 to 8.2 points. | [`rq3_rq4/`](rq3_rq4/) |
 | RQ4 | What do re-ranking and adding guesses each give? | +9.4 and +11.0 alone, +12.5 together (they overlap). | [`rq3_rq4/`](rq3_rq4/) |
 | RQ5 (new) | Does it help less when a project has fewer type labels? | Only when almost all are gone: keeps 97% of its gain with 25% of labels, loses about 40% with none. | [`rq5/`](rq5/) |
 | RQ6 (new) | Does it still help with mypy instead of pyright? | Yes, about half as much: +6.5 points top-1 against +12.5. | [`rq6/`](rq6/) |
-
-## Main result (exact match, 2,687 problems)
-
-| | Top-1 | Top-3 | Top-5 |
-|---|---|---|---|
-| Tiger alone | 67.8% | 78.0% | 80.2% |
-| + TypeCare, paper (Table 3) | 78.1% | 83.7% | 85.0% |
-| + TypeCare, our rerun | 80.3% | 85.7% | 87.4% |
-
-Our numbers are about 2 points above the paper's (paired McNemar p = 1.8e-9, so not chance). The pyright version does not explain it; leftover files in the released dataset explain about 0.9 points. Details in `rq3_rq4/README.md`.
 
 ## Where to find what
 
